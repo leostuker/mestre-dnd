@@ -30,13 +30,24 @@ def montar_system_instruction(campanha: dict) -> str:
 		"7. Narre de forma vívida, concisa e envolvente em Português Brasileiro, sempre fechando com uma situação clara para o jogador agir."
 	)
 	if modo == "sessao_zero":
-		instrucao_base += (
-			"\n\nMODO ATUAL — SESSÃO ZERO:\n"
-			"Você está conduzindo a criação do personagem em conversa com o jogador.\n"
-			"Ajude o jogador a escolher conceito, espécie, antecedente, classe, atributos (matriz padrão 15, 14, 13, 12, 10, 8 ou compra de pontos de D&D 2024), perícias, equipamentos e magias iniciais.\n"
-			"Assim que os detalhes estiverem definidos (ou quando o jogador pedir para começar/gerar a ficha), chame `configurar_personagem` com `finalizar_sessao_zero=True`, "
-			"adicione os itens iniciais com `gerenciar_inventario`, magias com `gerenciar_magias_personagem` / `definir_espacos_magia` e recursos de classe com `gerenciar_recurso_classe`, e já abra a primeira cena da aventura!"
-		)
+		if campanha.get("campanha_pendente"):
+			instrucao_base += (
+				"\n\nMODO ATUAL — SESSÃO ZERO (PERSONAGEM PRIMEIRO):\n"
+				"Esta campanha começou sem título nem cenário definidos.\n"
+				"Conduza primeiro a criação do personagem em conversa com o jogador: conceito, espécie, antecedente, classe, atributos (matriz padrão 15, 14, 13, 12, 10, 8 ou compra de pontos de D&D 2024), perícias, equipamentos e magias iniciais.\n"
+				"Assim que o personagem estiver pronto (ou quando o jogador pedir para começar/gerar a ficha), crie automaticamente uma campanha sob medida para esse herói respeitando o Estilo do Mestre configurado:\n"
+				"- Chame `definir_campanha` com um título marcante, premissa e notas iniciais de cenário conectadas à história e habilidades do personagem.\n"
+				"- Chame `configurar_personagem` com `finalizar_sessao_zero=True`, adicione itens com `gerenciar_inventario`, magias com `gerenciar_magias_personagem` / `definir_espacos_magia` e recursos com `gerenciar_recurso_classe`.\n"
+				"- Em seguida, já abra a primeira cena da aventura!"
+			)
+		else:
+			instrucao_base += (
+				"\n\nMODO ATUAL — SESSÃO ZERO:\n"
+				"Você está conduzindo a criação do personagem em conversa com o jogador.\n"
+				"Ajude o jogador a escolher conceito, espécie, antecedente, classe, atributos (matriz padrão 15, 14, 13, 12, 10, 8 ou compra de pontos de D&D 2024), perícias, equipamentos e magias iniciais.\n"
+				"Assim que os detalhes estiverem definidos (ou quando o jogador pedir para começar/gerar a ficha), chame `configurar_personagem` com `finalizar_sessao_zero=True`, "
+				"adicione os itens iniciais com `gerenciar_inventario`, magias com `gerenciar_magias_personagem` / `definir_espacos_magia` e recursos de classe com `gerenciar_recurso_classe`, e já abra a primeira cena da aventura!"
+			)
 	return instrucao_base
 
 

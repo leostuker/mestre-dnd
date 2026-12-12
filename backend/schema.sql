@@ -20,12 +20,15 @@ CREATE TABLE IF NOT EXISTS campanhas (
 	estilo_mestre VARCHAR(80) NOT NULL DEFAULT 'Equilibrado',
 	resumo_historia TEXT NOT NULL DEFAULT '',
 	modo_atual modo_campanha NOT NULL DEFAULT 'sessao_zero',
+	campanha_pendente BOOLEAN NOT NULL DEFAULT FALSE,
 	dia_atual INTEGER NOT NULL DEFAULT 1,
 	minutos_do_dia INTEGER NOT NULL DEFAULT 480,
 	clima VARCHAR(80) NOT NULL DEFAULT 'Céu limpo',
 	criada_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	atualizada_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE campanhas ADD COLUMN IF NOT EXISTS campanha_pendente BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE TABLE IF NOT EXISTS personagens (
 	id_personagem SERIAL PRIMARY KEY,

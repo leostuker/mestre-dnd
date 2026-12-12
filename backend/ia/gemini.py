@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 from typing import Callable, Iterator
@@ -5,6 +6,19 @@ from typing import Callable, Iterator
 from google import genai
 
 from backend.ia.base import ProvedorIA
+
+
+def normalizar_mime_audio(mime_type: str) -> str:
+	base = (mime_type or "").split(";", 1)[0].strip().lower()
+	equivalentes = {
+		"audio/mp4": "audio/m4a",
+		"audio/x-m4a": "audio/m4a",
+		"audio/x-wav": "audio/wav",
+	}
+	base = equivalentes.get(base, base)
+	if not base or not base.startswith("audio/"):
+		return "audio/webm"
+	return base
 
 
 class ProvedorGemini(ProvedorIA):
@@ -19,6 +33,27 @@ class ProvedorGemini(ProvedorIA):
 			input=prompt,
 		)
 		return interacao.output_text or ""
+
+	def transcrever_audio(self, audio_bytes: bytes, mime_type: str) -> str:
+		audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
+		interacao = self.client.interactions.create(
+			model=self.modelo,
+			input=[
+				{
+					"type": "text",
+					"text": (
+						"Transcreva fielmente em Português Brasileiro o áudio a seguir de um jogador de D&D. "
+						"Retorne apenas o texto falado, sem aspas, sem explicações e sem formatação extra."
+					),
+				},
+				{
+					"type": "audio",
+					"data": audio_b64,
+					"mime_type": normalizar_mime_audio(mime_type),
+				},
+			],
+		)
+		return (interacao.output_text or "").strip()
 
 	def executar_turno_stream(
 		self,

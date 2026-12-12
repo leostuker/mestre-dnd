@@ -6,11 +6,100 @@ let abaFichaAtiva = "pericias";
 let abaCodexAtiva = "missao";
 let gridRecolhido = false;
 let enviandoTurno = false;
+let narracaoAuto = localStorage.getItem("mestre_dnd_narrar_auto") === "true";
+let audioAtual = null;
+let botaoAudioAtual = null;
+let gravadorMidia = null;
+let streamMicrofone = null;
+let chunksAudio = [];
+let gravandoAudio = false;
 
 const chatEl = document.getElementById("chat-mensagens");
 const indicadorEl = document.getElementById("indicador-ferramenta");
 const campoAcao = document.getElementById("campo-acao");
 const btnEnviar = document.getElementById("btn-enviar");
+const btnToggleNarracao = document.getElementById("btn-toggle-narracao");
+const btnPararAudio = document.getElementById("btn-parar-audio");
+const btnGravarAudio = document.getElementById("btn-gravar-audio");
+
+function atualizarBotaoNarracao() {
+	btnToggleNarracao.textContent = narracaoAuto ? "Narrar: ON" : "Narrar: OFF";
+	btnToggleNarracao.classList.toggle("btn-toggle-ativo", narracaoAuto);
+}
+
+function pararAudioAtual() {
+	if (audioAtual) {
+		audioAtual.pause();
+		audioAtual.currentTime = 0;
+		audioAtual = null;
+	}
+	if (botaoAudioAtual) {
+		botaoAudioAtual.textContent = "Ouvir";
+		botaoAudioAtual.disabled = false;
+		botaoAudioAtual = null;
+	}
+	btnPararAudio.classList.add("oculto");
+}
+
+async function reproduzirNarracao(texto, botaoEl, cacheAudio) {
+	const textoLimpo = (texto || "").trim();
+	if (!textoLimpo) {
+		return;
+	}
+	if (audioAtual && botaoAudioAtual === botaoEl) {
+		pararAudioAtual();
+		return;
+	}
+
+	pararAudioAtual();
+	botaoAudioAtual = botaoEl;
+	if (botaoEl) {
+		botaoEl.textContent = "Gerando...";
+		botaoEl.disabled = true;
+	}
+
+	try {
+		if (!cacheAudio.url || cacheAudio.texto !== textoLimpo) {
+			const resp = await fetch("/api/audio/narrar", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ texto: textoLimpo }),
+			});
+			if (!resp.ok) {
+				throw new Error("Falha ao gerar áudio.");
+			}
+			const blob = await resp.blob();
+			if (cacheAudio.url) {
+				URL.revokeObjectURL(cacheAudio.url);
+			}
+			cacheAudio.url = URL.createObjectURL(blob);
+			cacheAudio.texto = textoLimpo;
+		}
+
+		const player = new Audio(cacheAudio.url);
+		audioAtual = player;
+		if (botaoEl) {
+			botaoEl.textContent = "Ouvindo...";
+			botaoEl.disabled = false;
+		}
+		btnPararAudio.classList.remove("oculto");
+
+		player.addEventListener("ended", () => {
+			if (audioAtual === player) {
+				pararAudioAtual();
+			}
+		});
+		player.addEventListener("error", () => {
+			if (audioAtual === player) {
+				pararAudioAtual();
+			}
+		});
+
+		await player.play();
+	} catch (erro) {
+		pararAudioAtual();
+	}
+}
 
 function formatarMod(mod) {
 	return mod >= 0 ? `+${mod}` : `${mod}`;
@@ -35,10 +124,24 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 	const box = document.createElement("div");
 	box.className = `msg msg-${papel}`;
 
+	const topo = document.createElement("div");
+	topo.className = "msg-topo";
+
 	const autor = document.createElement("div");
 	autor.className = "msg-autor";
 	autor.textContent = papel === "jogador" ? "Você" : (papel === "mestre" ? "Mestre" : "Sistema");
-	box.appendChild(autor);
+	topo.appendChild(autor);
+
+	const cacheAudio = { texto: "", url: null };
+	let btnOuvir = null;
+	if (papel === "mestre") {
+		btnOuvir = document.createElement("button");
+		btnOuvir.type = "button";
+		btnOuvir.className = "btn-ouvir";
+		btnOuvir.textContent = "Ouvir";
+		topo.appendChild(btnOuvir);
+	}
+	box.appendChild(topo);
 
 	const rolagensBox = document.createElement("div");
 	rolagensBox.className = "rolagens-box";
@@ -56,7 +159,13 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 	corpo.textContent = conteudo;
 	box.appendChild(corpo);
 
-	return { box, rolagensBox, corpo };
+	if (btnOuvir) {
+		btnOuvir.addEventListener("click", () => {
+			reproduzirNarracao(corpo.textContent, btnOuvir, cacheAudio);
+		});
+	}
+
+	return { box, rolagensBox, corpo, btnOuvir, cacheAudio };
 }
 
 function rolarChatParaFim() {
@@ -440,6 +549,9 @@ async function enviarAcao(texto) {
 	enviandoTurno = false;
 	btnEnviar.disabled = false;
 	campoAcao.focus();
+	if (narracaoAuto && msgMestre.corpo.textContent.trim()) {
+		reproduzirNarracao(msgMestre.corpo.textContent, msgMestre.btnOuvir, msgMestre.cacheAudio);
+	}
 }
 
 document.getElementById("form-acao").addEventListener("submit", (e) => {
@@ -597,4 +709,110 @@ document.getElementById("form-srd").addEventListener("submit", async (e) => {
 	}
 });
 
+btnToggleNarracao.addEventListener("click", () => {
+	narracaoAuto = !narracaoAuto;
+	localStorage.setItem("mestre_dnd_narrar_auto", String(narracaoAuto));
+	atualizarBotaoNarracao();
+});
+
+btnPararAudio.addEventListener("click", () => {
+	pararAudioAtual();
+});
+
+function escolherMimeGravacao() {
+	if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+		return "";
+	}
+	const candidatos = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+	for (const tipo of candidatos) {
+		if (MediaRecorder.isTypeSupported(tipo)) {
+			return tipo;
+		}
+	}
+	return "";
+}
+
+async function enviarAudioParaTranscricao(blob, mimeType) {
+	btnGravarAudio.disabled = true;
+	btnGravarAudio.textContent = "Transcrevendo...";
+	try {
+		const extensao = mimeType.includes("ogg") ? "ogg" : (mimeType.includes("mp4") ? "m4a" : "webm");
+		const formData = new FormData();
+		formData.append("arquivo", blob, `gravacao.${extensao}`);
+		const resp = await fetch("/api/audio/transcrever", {
+			method: "POST",
+			body: formData,
+		});
+		if (!resp.ok) {
+			const erro = await resp.json().catch(() => ({}));
+			alert(erro.detail || "Não foi possível transcrever o áudio.");
+			return;
+		}
+		const dados = await resp.json();
+		const textoTranscrito = (dados.texto || "").trim();
+		if (textoTranscrito) {
+			const atual = campoAcao.value.trim();
+			campoAcao.value = atual ? `${atual} ${textoTranscrito}` : textoTranscrito;
+			campoAcao.focus();
+		}
+	} finally {
+		btnGravarAudio.disabled = false;
+		btnGravarAudio.textContent = "Gravar áudio";
+	}
+}
+
+btnGravarAudio.addEventListener("click", async () => {
+	if (gravandoAudio && gravadorMidia) {
+		gravadorMidia.stop();
+		return;
+	}
+	if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+		alert("Gravação de áudio não suportada neste navegador ou contexto.");
+		return;
+	}
+
+	try {
+		streamMicrofone = await navigator.mediaDevices.getUserMedia({ audio: true });
+	} catch (erro) {
+		alert("Permissão de microfone negada ou indisponível.");
+		return;
+	}
+
+	const mime = escolherMimeGravacao();
+	gravadorMidia = mime ? new MediaRecorder(streamMicrofone, { mimeType: mime }) : new MediaRecorder(streamMicrofone);
+	chunksAudio = [];
+	gravandoAudio = true;
+	btnGravarAudio.textContent = "Parar gravação";
+	btnGravarAudio.classList.add("btn-gravando");
+
+	gravadorMidia.addEventListener("dataavailable", (e) => {
+		if (e.data && e.data.size > 0) {
+			chunksAudio.push(e.data);
+		}
+	});
+
+	gravadorMidia.addEventListener("stop", async () => {
+		gravandoAudio = false;
+		btnGravarAudio.classList.remove("btn-gravando");
+		if (streamMicrofone) {
+			for (const track of streamMicrofone.getTracks()) {
+				track.stop();
+			}
+			streamMicrofone = null;
+		}
+		const mimeFinal = gravadorMidia.mimeType || mime || "audio/webm";
+		const blob = new Blob(chunksAudio, { type: mimeFinal });
+		chunksAudio = [];
+		gravadorMidia = null;
+		if (blob.size > 0) {
+			await enviarAudioParaTranscricao(blob, mimeFinal);
+		} else {
+			btnGravarAudio.textContent = "Gravar áudio";
+		}
+	});
+
+	gravadorMidia.start();
+});
+
+atualizarBotaoNarracao();
 carregarCampanhaInicial();

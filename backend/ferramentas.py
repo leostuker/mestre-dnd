@@ -415,6 +415,21 @@ DEFINICOES_FERRAMENTAS = [
 	},
 	{
 		"type": "function",
+		"name": "definir_campanha",
+		"description": "Define ou atualiza o título, a premissa e as notas de cenário da campanha, encerrando o estado de campanha pendente após a criação do personagem.",
+		"parameters": {
+			"type": "object",
+			"properties": {
+				"titulo": {"type": "string"},
+				"premissa": {"type": "string"},
+				"notas_cenario": {"type": "string"},
+				"clima": {"type": "string"},
+			},
+			"required": ["titulo", "premissa"],
+		},
+	},
+	{
+		"type": "function",
 		"name": "consultar_srd",
 		"description": "Consulta a base local oficial do SRD 5.2 (D&D 2024) para magias, monstros, equipamentos, itens mágicos, condições ou regras.",
 		"parameters": {
@@ -1567,6 +1582,35 @@ def _exec_controlar_combate(cur, id_campanha: int, args: dict, eventos_ui: list)
 	return {"erro": f"Ação de combate desconhecida: {acao}"}
 
 
+def _exec_definir_campanha(cur, id_campanha: int, args: dict, eventos_ui: list) -> dict:
+	titulo = (args.get("titulo") or "").strip()
+	if not titulo:
+		return {"erro": "O título da campanha não pode ser vazio."}
+	premissa = (args.get("premissa") or "").strip()
+	notas_cenario = (args.get("notas_cenario") or "").strip()
+	clima = (args.get("clima") or "").strip()
+
+	cur.execute(
+		"""
+		UPDATE campanhas
+		SET titulo = %s,
+			premissa = %s,
+			notas_cenario = %s,
+			clima = COALESCE(NULLIF(%s, ''), clima),
+			campanha_pendente = FALSE,
+			atualizada_em = CURRENT_TIMESTAMP
+		WHERE id_campanha = %s
+		RETURNING id_campanha, titulo, premissa, notas_cenario, clima, campanha_pendente
+		""",
+		(titulo, premissa, notas_cenario, clima, id_campanha),
+	)
+	atualizada = cur.fetchone()
+	if not atualizada:
+		return {"erro": "Campanha não encontrada."}
+	eventos_ui.append({"tipo": "estado"})
+	return dict(atualizada)
+
+
 def _exec_consultar_srd(cur, id_campanha: int, args: dict, eventos_ui: list) -> dict:
 	resultados = consultar_srd(args["categoria"], args["busca"], limite=4)
 	return {"categoria": args["categoria"], "busca": args["busca"], "total": len(resultados), "resultados": resultados}
@@ -1594,6 +1638,7 @@ EXECUTORES = {
 	"avancar_tempo": _exec_avancar_tempo,
 	"iniciar_combate": _exec_iniciar_combate,
 	"controlar_combate": _exec_controlar_combate,
+	"definir_campanha": _exec_definir_campanha,
 	"consultar_srd": _exec_consultar_srd,
 }
 

@@ -2,12 +2,14 @@ import asyncio
 from contextlib import asynccontextmanager
 import json
 from pathlib import Path
+import re
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from backend.audio import sintetizar_narracao_mp3
 from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
 from backend.combate import validar_movimento
 from backend.ferramentas import DEFINICOES_FERRAMENTAS, executar_ferramenta
@@ -33,10 +35,20 @@ STATIC_DIR = FRONTEND_DIR / "static"
 
 
 class NovaCampanhaBody(BaseModel):
-	titulo: str
+	titulo: str = ""
 	premissa: str = ""
 	notas_cenario: str = ""
 	estilo_mestre: str = "Equilibrado"
+	modo_criacao: str = "manual"
+
+
+class GerarIdeiaCampanhaBody(BaseModel):
+	estilo_mestre: str = "Equilibrado"
+	tema: str = ""
+
+
+class NarrarTextoBody(BaseModel):
+	texto: str
 
 
 class EditarPersonagemBody(BaseModel):
@@ -106,7 +118,8 @@ async def adicionar_cabecalhos_seguranca(request: Request, call_next):
 		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
 		"font-src 'self' https://fonts.gstatic.com; "
 		"script-src 'self'; "
-		"img-src 'self' data:;"
+		"img-src 'self' data:; "
+		"media-src 'self' blob:;"
 	)
 	return response
 
@@ -149,26 +162,41 @@ def listar_campanhas():
 
 @app.post("/api/campanhas")
 def criar_campanha(body: NovaCampanhaBody):
-	titulo = body.titulo.strip()
-	if not titulo:
-		raise HTTPException(status_code=400, detail="O título da campanha é obrigatório.")
-
-	mensagem_inicial = (
-		f"Bem-vindo à Sessão Zero de **{titulo}** (D&D 2024).\n\n"
-		"Antes de começarmos a aventura, vamos montar o seu personagem juntos. "
-		"Me diga que tipo de herói você quer interpretar (conceito, espécie, classe, antecedente ou estilo de combate), "
-		"ou peça para eu sugerir uma ficha pronta para começarmos rápido!"
-	)
+	modo_criacao = body.modo_criacao.strip().lower()
+	if modo_criacao == "personagem_primeiro":
+		titulo = "Nova Campanha (A definir)"
+		premissa = ""
+		notas_cenario = ""
+		campanha_pendente = True
+		mensagem_inicial = (
+			"Bem-vindo à Sessão Zero (D&D 2024).\n\n"
+			"Vamos criar o seu personagem primeiro, antes de definir o mundo e a história. "
+			"Me diga que tipo de herói você quer interpretar (conceito, espécie, classe, antecedente ou estilo de combate), "
+			"ou peça para eu sugerir uma ficha pronta. Assim que o personagem estiver pronto, eu gero uma campanha sob medida para ele!"
+		)
+	else:
+		titulo = body.titulo.strip()
+		if not titulo:
+			raise HTTPException(status_code=400, detail="O título da campanha é obrigatório.")
+		premissa = body.premissa.strip()
+		notas_cenario = body.notas_cenario.strip()
+		campanha_pendente = False
+		mensagem_inicial = (
+			f"Bem-vindo à Sessão Zero de **{titulo}** (D&D 2024).\n\n"
+			"Antes de começarmos a aventura, vamos montar o seu personagem juntos. "
+			"Me diga que tipo de herói você quer interpretar (conceito, espécie, classe, antecedente ou estilo de combate), "
+			"ou peça para eu sugerir uma ficha pronta para começarmos rápido!"
+		)
 
 	with get_db_connection() as conn:
 		with conn.cursor() as cur:
 			cur.execute(
 				"""
-				INSERT INTO campanhas (titulo, premissa, notas_cenario, estilo_mestre, modo_atual)
-				VALUES (%s, %s, %s, %s, 'sessao_zero')
+				INSERT INTO campanhas (titulo, premissa, notas_cenario, estilo_mestre, modo_atual, campanha_pendente)
+				VALUES (%s, %s, %s, %s, 'sessao_zero', %s)
 				RETURNING id_campanha
 				""",
-				(titulo, body.premissa.strip(), body.notas_cenario.strip(), body.estilo_mestre.strip()),
+				(titulo, premissa, notas_cenario, body.estilo_mestre.strip(), campanha_pendente),
 			)
 			id_campanha = cur.fetchone()["id_campanha"]
 
@@ -184,6 +212,84 @@ def criar_campanha(body: NovaCampanhaBody):
 		conn.commit()
 
 	return {"id_campanha": id_campanha}
+
+
+def _extrair_json_resposta(texto: str) -> dict:
+	limpo = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto.strip(), flags=re.IGNORECASE | re.MULTILINE)
+	inicio = limpo.find("{")
+	fim = limpo.rfind("}")
+	if inicio != -1 and fim != -1 and fim > inicio:
+		limpo = limpo[inicio : fim + 1]
+	return json.loads(limpo)
+
+
+@app.post("/api/campanhas/gerar-ideia")
+def gerar_ideia_campanha(body: GerarIdeiaCampanhaBody):
+	tema_txt = f" Tema desejado pelo jogador: {body.tema.strip()}." if body.tema.strip() else ""
+	prompt = (
+		"Crie uma ideia original de campanha solo de Dungeons & Dragons 2024 (SRD 5.2) em Português Brasileiro.\n"
+		f"Estilo do Mestre: {body.estilo_mestre.strip()}.{tema_txt}\n"
+		"Responda APENAS com um JSON válido contendo exatamente as chaves:\n"
+		'- "titulo": título curto e marcante (máximo 8 palavras)\n'
+		'- "premissa": 2 a 3 frases apresentando o conflito inicial e o gancho para um aventureiro solo\n'
+		'- "notas_cenario": 1 parágrafo curto com região inicial, 1 ou 2 facções/NPCs e atmosfera do cenário'
+	)
+	provedor = criar_provedor_ia()
+	try:
+		bruto = provedor.gerar_texto_simples(prompt)
+		dados = _extrair_json_resposta(bruto)
+	except Exception as erro:
+		raise HTTPException(status_code=502, detail=f"Não foi possível gerar a ideia da campanha: {erro}")
+
+	titulo = str(dados.get("titulo") or "").strip()
+	premissa = str(dados.get("premissa") or "").strip()
+	notas_cenario = str(dados.get("notas_cenario") or "").strip()
+	if not titulo or not premissa:
+		raise HTTPException(status_code=502, detail="A IA retornou dados incompletos para a campanha.")
+	return {
+		"titulo": titulo,
+		"premissa": premissa,
+		"notas_cenario": notas_cenario,
+	}
+
+
+@app.post("/api/audio/transcrever")
+async def transcrever_audio_jogador(arquivo: UploadFile = File(...)):
+	audio_bytes = await arquivo.read()
+	if not audio_bytes:
+		raise HTTPException(status_code=400, detail="O arquivo de áudio está vazio.")
+	if len(audio_bytes) > 15 * 1024 * 1024:
+		raise HTTPException(status_code=413, detail="O áudio ultrapassa o limite de 15 MB.")
+
+	provedor = criar_provedor_ia()
+	try:
+		texto = await asyncio.to_thread(
+			provedor.transcrever_audio,
+			audio_bytes,
+			arquivo.content_type or "audio/webm",
+		)
+	except Exception as erro:
+		raise HTTPException(status_code=502, detail=f"Erro ao transcrever áudio: {erro}")
+
+	return {"texto": texto}
+
+
+@app.post("/api/audio/narrar")
+async def narrar_texto_mestre(body: NarrarTextoBody):
+	texto = body.texto.strip()
+	if not texto:
+		raise HTTPException(status_code=400, detail="O texto para narração está vazio.")
+	if len(texto) > 8000:
+		raise HTTPException(status_code=400, detail="Texto muito longo para narração (máximo 8000 caracteres).")
+
+	try:
+		mp3_bytes = await sintetizar_narracao_mp3(texto)
+	except ValueError as erro:
+		raise HTTPException(status_code=400, detail=str(erro))
+	except Exception as erro:
+		raise HTTPException(status_code=502, detail=f"Erro ao gerar áudio da narração: {erro}")
+
+	return Response(content=mp3_bytes, media_type="audio/mpeg")
 
 
 @app.get("/api/campanhas/{id_campanha}")
