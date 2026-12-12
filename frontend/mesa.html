@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Mesa de jogo D&D 2024 solo com IA mestra.">
+	<title>Mesa — Mestre D&amp;D 2024</title>
+	<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<header class="topo-site">
+		<h1 id="titulo-campanha">Mesa D&amp;D 2024</h1>
+		<div class="topo-acoes">
+			<span id="badge-modo" class="meta-texto"></span>
+			<a href="/" class="btn-secundario" style="padding: 0.4rem 0.75rem; border-radius: 4px;">Campanhas</a>
+		</div>
+	</header>
+
+	<main class="mesa-layout">
+		<aside class="painel-lateral">
+			<div class="painel-scroll">
+				<div class="ficha-cabecalho">
+					<div>
+						<h2 id="pers-nome">Aventureiro</h2>
+						<div id="pers-subtitulo" class="meta-texto">Sessão Zero</div>
+					</div>
+					<button id="btn-editar-ficha" class="btn-secundario" type="button" style="padding: 0.3rem 0.6rem; font-size: 0.78rem;">Editar</button>
+				</div>
+
+				<div class="barra-pv-box">
+					<div class="barra-pv-topo">
+						<span>Pontos de Vida</span>
+						<span id="pers-pv-texto">10 / 10</span>
+					</div>
+					<div class="barra-pv-trilha">
+						<div id="pers-pv-barra" class="barra-pv-preenchimento" style="width: 100%;"></div>
+					</div>
+				</div>
+
+				<div class="status-chips">
+					<div class="chip-stat">CA <strong id="pers-ca">10</strong></div>
+					<div class="chip-stat">Desloc. <strong id="pers-desloc">9m</strong></div>
+					<div class="chip-stat">Prof. <strong id="pers-prof">+2</strong></div>
+				</div>
+
+				<div id="pers-tags" style="margin-bottom: 0.65rem;"></div>
+				<div id="pers-atributos" class="grade-atributos"></div>
+
+				<div class="abas-nav" id="abas-ficha">
+					<button type="button" class="aba-btn ativa" data-aba="pericias">Perícias</button>
+					<button type="button" class="aba-btn" data-aba="magias">Magias</button>
+					<button type="button" class="aba-btn" data-aba="recursos">Recursos</button>
+					<button type="button" class="aba-btn" data-aba="inventario">Itens</button>
+					<button type="button" class="aba-btn" data-aba="aliados">Aliados</button>
+				</div>
+
+				<div id="conteudo-aba-ficha"></div>
+			</div>
+		</aside>
+
+		<section class="painel-central">
+			<div id="painel-grid" class="painel-grid oculto">
+				<div class="grid-topo">
+					<strong>Grid Tático (1,5m por célula — clique no destino para mover)</strong>
+					<button id="btn-recolher-grid" type="button" class="btn-secundario" style="padding: 0.25rem 0.55rem; font-size: 0.76rem;">Recolher</button>
+				</div>
+				<div id="tabuleiro-grid" class="tabuleiro-grid"></div>
+			</div>
+
+			<div id="chat-mensagens" class="chat-mensagens"></div>
+			<div id="indicador-ferramenta" class="indicador-ferramenta oculto"></div>
+
+			<div class="chat-rodape">
+				<form id="form-acao" class="chat-form">
+					<textarea id="campo-acao" placeholder="Descreva sua ação ou fale com o Mestre..." rows="2" required></textarea>
+					<button type="submit" id="btn-enviar">Enviar</button>
+				</form>
+				<div class="chat-atalhos">
+					<div class="atalhos-esquerda">
+						<button type="button" id="btn-abrir-rolar" class="btn-secundario">Rolar dado</button>
+						<button type="button" id="btn-abrir-srd" class="btn-secundario">Consultar SRD 5.2</button>
+					</div>
+					<span class="meta-texto">Enter envia · Shift+Enter quebra linha</span>
+				</div>
+			</div>
+		</section>
+
+		<aside class="painel-lateral">
+			<div class="painel-scroll">
+				<div class="relogio-box" id="box-relogio"></div>
+
+				<div id="box-combate" class="oculto" style="margin-bottom: 1rem;">
+					<h3 style="margin: 0 0 0.5rem 0; color: #FFD700; font-size: 1rem;">Iniciativa</h3>
+					<div id="lista-iniciativa"></div>
+				</div>
+
+				<h3 style="margin: 0 0 0.5rem 0; color: #FFD700; font-size: 1rem;">Codex do Mundo</h3>
+				<div class="abas-nav" id="abas-codex">
+					<button type="button" class="aba-btn ativa" data-codex="missao">Missões</button>
+					<button type="button" class="aba-btn" data-codex="npc">NPCs</button>
+					<button type="button" class="aba-btn" data-codex="local">Locais</button>
+					<button type="button" class="aba-btn" data-codex="faccao">Facções</button>
+				</div>
+				<div id="conteudo-codex"></div>
+			</div>
+		</aside>
+	</main>
+
+	<div id="modal-editar-ficha" class="modal-fundo oculto">
+		<div class="modal-conteudo">
+			<div class="modal-cabecalho">
+				<h3>Editar Ficha</h3>
+				<button type="button" class="btn-secundario" id="btn-fechar-editar">Fechar</button>
+			</div>
+			<form id="form-editar-ficha">
+				<div class="grade-2col">
+					<div class="campo"><label>Nome</label><input id="ed-nome" required></div>
+					<div class="campo"><label>Espécie</label><input id="ed-especie" required></div>
+					<div class="campo"><label>Antecedente</label><input id="ed-antecedente" required></div>
+					<div class="campo"><label>Classe</label><input id="ed-classe" required></div>
+					<div class="campo"><label>Nível</label><input id="ed-nivel" type="number" min="1" max="20"></div>
+					<div class="campo"><label>CA</label><input id="ed-ca" type="number" min="1"></div>
+					<div class="campo"><label>PV Atual</label><input id="ed-pv-atual" type="number" min="0"></div>
+					<div class="campo"><label>PV Máximo</label><input id="ed-pv-maximo" type="number" min="1"></div>
+					<div class="campo"><label>PV Temporário</label><input id="ed-pv-temp" type="number" min="0"></div>
+					<div class="campo"><label>Deslocamento (m)</label><input id="ed-deslocamento" type="number" step="0.5" min="1.5"></div>
+					<div class="campo"><label>FOR</label><input id="ed-for" type="number" min="1" max="30"></div>
+					<div class="campo"><label>DES</label><input id="ed-des" type="number" min="1" max="30"></div>
+					<div class="campo"><label>CON</label><input id="ed-con" type="number" min="1" max="30"></div>
+					<div class="campo"><label>INT</label><input id="ed-int" type="number" min="1" max="30"></div>
+					<div class="campo"><label>SAB</label><input id="ed-sab" type="number" min="1" max="30"></div>
+					<div class="campo"><label>CAR</label><input id="ed-car" type="number" min="1" max="30"></div>
+					<div class="campo"><label>Exaustão (0-6)</label><input id="ed-exaustao" type="number" min="0" max="6"></div>
+					<div class="campo"><label>Concentração</label><input id="ed-concentracao"></div>
+				</div>
+				<div class="campo">
+					<label><input id="ed-inspiracao" type="checkbox" style="width: auto; margin-right: 0.4rem;">Inspiração Heroica ativa</label>
+				</div>
+				<button type="submit">Salvar alterações</button>
+			</form>
+		</div>
+	</div>
+
+	<div id="modal-rolar" class="modal-fundo oculto">
+		<div class="modal-conteudo">
+			<div class="modal-cabecalho">
+				<h3>Rolar Dado Livre</h3>
+				<button type="button" class="btn-secundario" id="btn-fechar-rolar">Fechar</button>
+			</div>
+			<form id="form-rolar">
+				<div class="campo"><label>Expressão (ex: 1d20+5, 2d6+3)</label><input id="rol-exp" value="1d20" required></div>
+				<div class="campo">
+					<label>Modo</label>
+					<select id="rol-vantagem">
+						<option value="normal">Normal</option>
+						<option value="vantagem">Vantagem</option>
+						<option value="desvantagem">Desvantagem</option>
+					</select>
+				</div>
+				<div class="campo"><label>Motivo</label><input id="rol-motivo" value="Rolagem livre"></div>
+				<button type="submit">Rolar</button>
+			</form>
+		</div>
+	</div>
+
+	<div id="modal-srd" class="modal-fundo oculto">
+		<div class="modal-conteudo">
+			<div class="modal-cabecalho">
+				<h3>Consultar SRD 5.2 (D&amp;D 2024)</h3>
+				<button type="button" class="btn-secundario" id="btn-fechar-srd">Fechar</button>
+			</div>
+			<form id="form-srd" class="grade-2col" style="margin-bottom: 1rem;">
+				<select id="srd-categoria">
+					<option value="magia">Magia</option>
+					<option value="monstro">Monstro</option>
+					<option value="equipamento">Equipamento</option>
+					<option value="item_magico">Item Mágico</option>
+					<option value="condicao">Condição</option>
+					<option value="regra">Regra</option>
+				</select>
+				<div style="display: flex; gap: 0.4rem;">
+					<input id="srd-busca" placeholder="Ex: Bola de Fogo, Goblin, Agarrado..." required>
+					<button type="submit">Buscar</button>
+				</div>
+			</form>
+			<div id="srd-resultados" class="lista-simples"></div>
+		</div>
+	</div>
+
+	<script src="/static/mesa.js"></script>
+</body>
+</html>

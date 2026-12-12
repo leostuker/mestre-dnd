@@ -1,0 +1,2959 @@
+[
+	{
+		"nome": "Club",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Club",
+			"Damage": "1d4 Bludgeoning",
+			"Properties": "Light",
+			"Mastery": "Slow",
+			"Weight": "2 lb.",
+			"Cost": "1 SP"
+		},
+		"descricao": "Name: Club | Damage: 1d4 Bludgeoning | Properties: Light | Mastery: Slow | Weight: 2 lb. | Cost: 1 SP"
+	},
+	{
+		"nome": "Dagger",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Dagger",
+			"Damage": "1d4 Piercing",
+			"Properties": "Finesse, Light, Thrown (Range 20/60)",
+			"Mastery": "Nick",
+			"Weight": "1 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Name: Dagger | Damage: 1d4 Piercing | Properties: Finesse, Light, Thrown (Range 20/60) | Mastery: Nick | Weight: 1 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Greatclub",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Greatclub",
+			"Damage": "1d8 Bludgeoning",
+			"Properties": "Two-Handed",
+			"Mastery": "Push",
+			"Weight": "10 lb.",
+			"Cost": "2 SP"
+		},
+		"descricao": "Name: Greatclub | Damage: 1d8 Bludgeoning | Properties: Two-Handed | Mastery: Push | Weight: 10 lb. | Cost: 2 SP"
+	},
+	{
+		"nome": "Handaxe",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Handaxe",
+			"Damage": "1d6 Slashing",
+			"Properties": "Light, Thrown (Range 20/60)",
+			"Mastery": "Vex",
+			"Weight": "2 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Name: Handaxe | Damage: 1d6 Slashing | Properties: Light, Thrown (Range 20/60) | Mastery: Vex | Weight: 2 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Javelin",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Javelin",
+			"Damage": "1d6 Piercing",
+			"Properties": "Thrown (Range 30/120)",
+			"Mastery": "Slow",
+			"Weight": "2 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Name: Javelin | Damage: 1d6 Piercing | Properties: Thrown (Range 30/120) | Mastery: Slow | Weight: 2 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Light Hammer",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Light Hammer",
+			"Damage": "1d4 Bludgeoning",
+			"Properties": "Light, Thrown (Range 20/60)",
+			"Mastery": "Nick",
+			"Weight": "2 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Name: Light Hammer | Damage: 1d4 Bludgeoning | Properties: Light, Thrown (Range 20/60) | Mastery: Nick | Weight: 2 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Mace",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Mace",
+			"Damage": "1d6 Bludgeoning",
+			"Properties": "—",
+			"Mastery": "Sap",
+			"Weight": "4 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Name: Mace | Damage: 1d6 Bludgeoning | Properties: — | Mastery: Sap | Weight: 4 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Quarterstaff",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Quarterstaff",
+			"Damage": "1d6 Bludgeoning",
+			"Properties": "Versatile (1d8)",
+			"Mastery": "Topple",
+			"Weight": "4 lb.",
+			"Cost": "2 SP"
+		},
+		"descricao": "Name: Quarterstaff | Damage: 1d6 Bludgeoning | Properties: Versatile (1d8) | Mastery: Topple | Weight: 4 lb. | Cost: 2 SP"
+	},
+	{
+		"nome": "Sickle",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Sickle",
+			"Damage": "1d4 Slashing",
+			"Properties": "Light",
+			"Mastery": "Nick",
+			"Weight": "2 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Name: Sickle | Damage: 1d4 Slashing | Properties: Light | Mastery: Nick | Weight: 2 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Spear",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Spear",
+			"Damage": "1d6 Piercing",
+			"Properties": "Thrown (Range 20/60), Versatile (1d8)",
+			"Mastery": "Sap",
+			"Weight": "3 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Name: Spear | Damage: 1d6 Piercing | Properties: Thrown (Range 20/60), Versatile (1d8) | Mastery: Sap | Weight: 3 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Dart",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Dart",
+			"Damage": "1d4 Piercing",
+			"Properties": "Finesse, Thrown (Range 20/60)",
+			"Mastery": "Vex",
+			"Weight": "1/4 lb.",
+			"Cost": "5 CP"
+		},
+		"descricao": "Name: Dart | Damage: 1d4 Piercing | Properties: Finesse, Thrown (Range 20/60) | Mastery: Vex | Weight: 1/4 lb. | Cost: 5 CP"
+	},
+	{
+		"nome": "Light Crossbow",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Light Crossbow",
+			"Damage": "1d8 Piercing",
+			"Properties": "Ammunition (Range 80/320; Bolt), Loading, Two-Handed",
+			"Mastery": "Slow",
+			"Weight": "5 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Name: Light Crossbow | Damage: 1d8 Piercing | Properties: Ammunition (Range 80/320; Bolt), Loading, Two-Handed | Mastery: Slow | Weight: 5 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Shortbow",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Shortbow",
+			"Damage": "1d6 Piercing",
+			"Properties": "Ammunition (Range 80/320; Arrow), Two-Handed",
+			"Mastery": "Vex",
+			"Weight": "2 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Name: Shortbow | Damage: 1d6 Piercing | Properties: Ammunition (Range 80/320; Arrow), Two-Handed | Mastery: Vex | Weight: 2 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Sling",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Sling",
+			"Damage": "1d4 Bludgeoning",
+			"Properties": "Ammunition (Range 30/120; Bullet)",
+			"Mastery": "Slow",
+			"Weight": "—",
+			"Cost": "1 SP"
+		},
+		"descricao": "Name: Sling | Damage: 1d4 Bludgeoning | Properties: Ammunition (Range 30/120; Bullet) | Mastery: Slow | Weight: — | Cost: 1 SP"
+	},
+	{
+		"nome": "Battleaxe",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Battleaxe",
+			"Damage": "1d8 Slashing",
+			"Properties": "Versatile (1d10)",
+			"Mastery": "Topple",
+			"Weight": "4 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Battleaxe | Damage: 1d8 Slashing | Properties: Versatile (1d10) | Mastery: Topple | Weight: 4 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Flail",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Flail",
+			"Damage": "1d8 Bludgeoning",
+			"Properties": "—",
+			"Mastery": "Sap",
+			"Weight": "2 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Flail | Damage: 1d8 Bludgeoning | Properties: — | Mastery: Sap | Weight: 2 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Glaive",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Glaive",
+			"Damage": "1d10 Slashing",
+			"Properties": "Heavy, Reach, Two-Handed",
+			"Mastery": "Graze",
+			"Weight": "6 lb.",
+			"Cost": "20 GP"
+		},
+		"descricao": "Name: Glaive | Damage: 1d10 Slashing | Properties: Heavy, Reach, Two-Handed | Mastery: Graze | Weight: 6 lb. | Cost: 20 GP"
+	},
+	{
+		"nome": "Greataxe",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Greataxe",
+			"Damage": "1d12 Slashing",
+			"Properties": "Heavy, Two-Handed",
+			"Mastery": "Cleave",
+			"Weight": "7 lb.",
+			"Cost": "30 GP"
+		},
+		"descricao": "Name: Greataxe | Damage: 1d12 Slashing | Properties: Heavy, Two-Handed | Mastery: Cleave | Weight: 7 lb. | Cost: 30 GP"
+	},
+	{
+		"nome": "Greatsword",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Greatsword",
+			"Damage": "2d6 Slashing",
+			"Properties": "Heavy, Two-Handed",
+			"Mastery": "Graze",
+			"Weight": "6 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Name: Greatsword | Damage: 2d6 Slashing | Properties: Heavy, Two-Handed | Mastery: Graze | Weight: 6 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Halberd",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Halberd",
+			"Damage": "1d10 Slashing",
+			"Properties": "Heavy, Reach, Two-Handed",
+			"Mastery": "Cleave",
+			"Weight": "6 lb.",
+			"Cost": "20 GP"
+		},
+		"descricao": "Name: Halberd | Damage: 1d10 Slashing | Properties: Heavy, Reach, Two-Handed | Mastery: Cleave | Weight: 6 lb. | Cost: 20 GP"
+	},
+	{
+		"nome": "Lance",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Lance",
+			"Damage": "1d10 Piercing",
+			"Properties": "Heavy, Reach, Two-Handed (unless mounted)",
+			"Mastery": "Topple",
+			"Weight": "6 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Lance | Damage: 1d10 Piercing | Properties: Heavy, Reach, Two-Handed (unless mounted) | Mastery: Topple | Weight: 6 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Longsword",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Longsword",
+			"Damage": "1d8 Slashing",
+			"Properties": "Versatile (1d10)",
+			"Mastery": "Sap",
+			"Weight": "3 lb.",
+			"Cost": "15 GP"
+		},
+		"descricao": "Name: Longsword | Damage: 1d8 Slashing | Properties: Versatile (1d10) | Mastery: Sap | Weight: 3 lb. | Cost: 15 GP"
+	},
+	{
+		"nome": "Maul",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Maul",
+			"Damage": "2d6 Bludgeoning",
+			"Properties": "Heavy, Two-Handed",
+			"Mastery": "Topple",
+			"Weight": "10 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Maul | Damage: 2d6 Bludgeoning | Properties: Heavy, Two-Handed | Mastery: Topple | Weight: 10 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Morningstar",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Morningstar",
+			"Damage": "1d8 Piercing",
+			"Properties": "—",
+			"Mastery": "Sap",
+			"Weight": "4 lb.",
+			"Cost": "15 GP"
+		},
+		"descricao": "Name: Morningstar | Damage: 1d8 Piercing | Properties: — | Mastery: Sap | Weight: 4 lb. | Cost: 15 GP"
+	},
+	{
+		"nome": "Pike",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Pike",
+			"Damage": "1d10 Piercing",
+			"Properties": "Heavy, Reach, Two-Handed",
+			"Mastery": "Push",
+			"Weight": "18 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Name: Pike | Damage: 1d10 Piercing | Properties: Heavy, Reach, Two-Handed | Mastery: Push | Weight: 18 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Rapier",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Rapier",
+			"Damage": "1d8 Piercing",
+			"Properties": "Finesse",
+			"Mastery": "Vex",
+			"Weight": "2 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Name: Rapier | Damage: 1d8 Piercing | Properties: Finesse | Mastery: Vex | Weight: 2 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Scimitar",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Scimitar",
+			"Damage": "1d6 Slashing",
+			"Properties": "Finesse, Light",
+			"Mastery": "Nick",
+			"Weight": "3 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Name: Scimitar | Damage: 1d6 Slashing | Properties: Finesse, Light | Mastery: Nick | Weight: 3 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Shortsword",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Shortsword",
+			"Damage": "1d6 Piercing",
+			"Properties": "Finesse, Light",
+			"Mastery": "Vex",
+			"Weight": "2 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Shortsword | Damage: 1d6 Piercing | Properties: Finesse, Light | Mastery: Vex | Weight: 2 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Trident",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Trident",
+			"Damage": "1d8 Piercing",
+			"Properties": "Thrown (Range 20/60), Versatile (1d10)",
+			"Mastery": "Topple",
+			"Weight": "4 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Name: Trident | Damage: 1d8 Piercing | Properties: Thrown (Range 20/60), Versatile (1d10) | Mastery: Topple | Weight: 4 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Warhammer",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Warhammer",
+			"Damage": "1d8 Bludgeoning",
+			"Properties": "Versatile (1d10)",
+			"Mastery": "Push",
+			"Weight": "5 lb.",
+			"Cost": "15 GP"
+		},
+		"descricao": "Name: Warhammer | Damage: 1d8 Bludgeoning | Properties: Versatile (1d10) | Mastery: Push | Weight: 5 lb. | Cost: 15 GP"
+	},
+	{
+		"nome": "War Pick",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "War Pick",
+			"Damage": "1d8 Piercing",
+			"Properties": "Versatile (1d10)",
+			"Mastery": "Sap",
+			"Weight": "2 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Name: War Pick | Damage: 1d8 Piercing | Properties: Versatile (1d10) | Mastery: Sap | Weight: 2 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Whip",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Whip",
+			"Damage": "1d4 Slashing",
+			"Properties": "Finesse, Reach",
+			"Mastery": "Slow",
+			"Weight": "3 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Name: Whip | Damage: 1d4 Slashing | Properties: Finesse, Reach | Mastery: Slow | Weight: 3 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Blowgun",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Blowgun",
+			"Damage": "1 Piercing",
+			"Properties": "Ammunition (Range 25/100; Needle), Loading",
+			"Mastery": "Vex",
+			"Weight": "1 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Name: Blowgun | Damage: 1 Piercing | Properties: Ammunition (Range 25/100; Needle), Loading | Mastery: Vex | Weight: 1 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Hand Crossbow",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Hand Crossbow",
+			"Damage": "1d6 Piercing",
+			"Properties": "Ammunition (Range 30/120; Bolt), Light, Loading",
+			"Mastery": "Vex",
+			"Weight": "3 lb.",
+			"Cost": "75 GP"
+		},
+		"descricao": "Name: Hand Crossbow | Damage: 1d6 Piercing | Properties: Ammunition (Range 30/120; Bolt), Light, Loading | Mastery: Vex | Weight: 3 lb. | Cost: 75 GP"
+	},
+	{
+		"nome": "Heavy Crossbow",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Heavy Crossbow",
+			"Damage": "1d10 Piercing",
+			"Properties": "Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed",
+			"Mastery": "Push",
+			"Weight": "18 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Name: Heavy Crossbow | Damage: 1d10 Piercing | Properties: Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed | Mastery: Push | Weight: 18 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Longbow",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Longbow",
+			"Damage": "1d8 Piercing",
+			"Properties": "Ammunition (Range 150/600; Arrow), Heavy, Two-Handed",
+			"Mastery": "Slow",
+			"Weight": "2 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Name: Longbow | Damage: 1d8 Piercing | Properties: Ammunition (Range 150/600; Arrow), Heavy, Two-Handed | Mastery: Slow | Weight: 2 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Musket",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Musket",
+			"Damage": "1d12 Piercing",
+			"Properties": "Ammunition (Range 40/120; Bullet), Loading, Two-Handed",
+			"Mastery": "Slow",
+			"Weight": "10 lb.",
+			"Cost": "500 GP"
+		},
+		"descricao": "Name: Musket | Damage: 1d12 Piercing | Properties: Ammunition (Range 40/120; Bullet), Loading, Two-Handed | Mastery: Slow | Weight: 10 lb. | Cost: 500 GP"
+	},
+	{
+		"nome": "Pistol",
+		"categoria": "Arma",
+		"detalhes": {
+			"Name": "Pistol",
+			"Damage": "1d10 Piercing",
+			"Properties": "Ammunition (Range 30/90; Bullet), Loading",
+			"Mastery": "Vex",
+			"Weight": "3 lb.",
+			"Cost": "250 GP"
+		},
+		"descricao": "Name: Pistol | Damage: 1d10 Piercing | Properties: Ammunition (Range 30/90; Bullet), Loading | Mastery: Vex | Weight: 3 lb. | Cost: 250 GP"
+	},
+	{
+		"nome": "Padded Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Padded Armor",
+			"Armor Class (AC)": "11 + Dex modifier",
+			"Strength": "—",
+			"Stealth": "Disadvantage",
+			"Weight": "8 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Armor: Padded Armor | Armor Class (AC): 11 + Dex modifier | Strength: — | Stealth: Disadvantage | Weight: 8 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Leather Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Leather Armor",
+			"Armor Class (AC)": "11 + Dex modifier",
+			"Strength": "—",
+			"Stealth": "—",
+			"Weight": "10 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Armor: Leather Armor | Armor Class (AC): 11 + Dex modifier | Strength: — | Stealth: — | Weight: 10 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Studded Leather Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Studded Leather Armor",
+			"Armor Class (AC)": "12 + Dex modifier",
+			"Strength": "—",
+			"Stealth": "—",
+			"Weight": "13 lb.",
+			"Cost": "45 GP"
+		},
+		"descricao": "Armor: Studded Leather Armor | Armor Class (AC): 12 + Dex modifier | Strength: — | Stealth: — | Weight: 13 lb. | Cost: 45 GP"
+	},
+	{
+		"nome": "Hide Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Hide Armor",
+			"Armor Class (AC)": "12 + Dex modifier (max 2)",
+			"Strength": "—",
+			"Stealth": "—",
+			"Weight": "12 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Armor: Hide Armor | Armor Class (AC): 12 + Dex modifier (max 2) | Strength: — | Stealth: — | Weight: 12 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Chain Shirt",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Chain Shirt",
+			"Armor Class (AC)": "13 + Dex modifier (max 2)",
+			"Strength": "—",
+			"Stealth": "—",
+			"Weight": "20 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Armor: Chain Shirt | Armor Class (AC): 13 + Dex modifier (max 2) | Strength: — | Stealth: — | Weight: 20 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Scale Mail",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Scale Mail",
+			"Armor Class (AC)": "14 + Dex modifier (max 2)",
+			"Strength": "—",
+			"Stealth": "Disadvantage",
+			"Weight": "45 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Armor: Scale Mail | Armor Class (AC): 14 + Dex modifier (max 2) | Strength: — | Stealth: Disadvantage | Weight: 45 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Breastplate",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Breastplate",
+			"Armor Class (AC)": "14 + Dex modifier (max 2)",
+			"Strength": "—",
+			"Stealth": "—",
+			"Weight": "20 lb.",
+			"Cost": "400 GP"
+		},
+		"descricao": "Armor: Breastplate | Armor Class (AC): 14 + Dex modifier (max 2) | Strength: — | Stealth: — | Weight: 20 lb. | Cost: 400 GP"
+	},
+	{
+		"nome": "Half Plate Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Half Plate Armor",
+			"Armor Class (AC)": "15 + Dex modifier (max 2)",
+			"Strength": "—",
+			"Stealth": "Disadvantage",
+			"Weight": "40 lb.",
+			"Cost": "750 GP"
+		},
+		"descricao": "Armor: Half Plate Armor | Armor Class (AC): 15 + Dex modifier (max 2) | Strength: — | Stealth: Disadvantage | Weight: 40 lb. | Cost: 750 GP"
+	},
+	{
+		"nome": "Ring Mail",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Ring Mail",
+			"Armor Class (AC)": "14",
+			"Strength": "—",
+			"Stealth": "Disadvantage",
+			"Weight": "40 lb.",
+			"Cost": "30 GP"
+		},
+		"descricao": "Armor: Ring Mail | Armor Class (AC): 14 | Strength: — | Stealth: Disadvantage | Weight: 40 lb. | Cost: 30 GP"
+	},
+	{
+		"nome": "Chain Mail",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Chain Mail",
+			"Armor Class (AC)": "16",
+			"Strength": "Str 13",
+			"Stealth": "Disadvantage",
+			"Weight": "55 lb.",
+			"Cost": "75 GP"
+		},
+		"descricao": "Armor: Chain Mail | Armor Class (AC): 16 | Strength: Str 13 | Stealth: Disadvantage | Weight: 55 lb. | Cost: 75 GP"
+	},
+	{
+		"nome": "Splint Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Splint Armor",
+			"Armor Class (AC)": "17",
+			"Strength": "Str 15",
+			"Stealth": "Disadvantage",
+			"Weight": "60 lb.",
+			"Cost": "200 GP"
+		},
+		"descricao": "Armor: Splint Armor | Armor Class (AC): 17 | Strength: Str 15 | Stealth: Disadvantage | Weight: 60 lb. | Cost: 200 GP"
+	},
+	{
+		"nome": "Plate Armor",
+		"categoria": "Armadura",
+		"detalhes": {
+			"Armor": "Plate Armor",
+			"Armor Class (AC)": "18",
+			"Strength": "Str 15",
+			"Stealth": "Disadvantage",
+			"Weight": "65 lb.",
+			"Cost": "1,500 GP"
+		},
+		"descricao": "Armor: Plate Armor | Armor Class (AC): 18 | Strength: Str 15 | Stealth: Disadvantage | Weight: 65 lb. | Cost: 1,500 GP"
+	},
+	{
+		"nome": "Acid",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Acid",
+			"Weight": "1 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Acid | Weight: 1 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Alchemist's Fire",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Alchemist's Fire",
+			"Weight": "1 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Alchemist's Fire | Weight: 1 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Ammunition",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ammunition",
+			"Weight": "Varies",
+			"Cost": "Varies"
+		},
+		"descricao": "Item: Ammunition | Weight: Varies | Cost: Varies"
+	},
+	{
+		"nome": "Antitoxin",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Antitoxin",
+			"Weight": "—",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Antitoxin | Weight: — | Cost: 50 GP"
+	},
+	{
+		"nome": "Arcane Focus",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Arcane Focus",
+			"Weight": "Varies",
+			"Cost": "Varies"
+		},
+		"descricao": "Item: Arcane Focus | Weight: Varies | Cost: Varies"
+	},
+	{
+		"nome": "Backpack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Backpack",
+			"Weight": "5 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Backpack | Weight: 5 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Ball Bearings",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ball Bearings",
+			"Weight": "2 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Ball Bearings | Weight: 2 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Barrel",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Barrel",
+			"Weight": "70 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Barrel | Weight: 70 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Basket",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Basket",
+			"Weight": "2 lb.",
+			"Cost": "4 SP"
+		},
+		"descricao": "Item: Basket | Weight: 2 lb. | Cost: 4 SP"
+	},
+	{
+		"nome": "Bedroll",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Bedroll",
+			"Weight": "7 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Bedroll | Weight: 7 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Bell",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Bell",
+			"Weight": "—",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Bell | Weight: — | Cost: 1 GP"
+	},
+	{
+		"nome": "Blanket",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Blanket",
+			"Weight": "3 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Blanket | Weight: 3 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Block and Tackle",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Block and Tackle",
+			"Weight": "5 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Block and Tackle | Weight: 5 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Book",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Book",
+			"Weight": "5 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Book | Weight: 5 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Bottle, Glass",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Bottle, Glass",
+			"Weight": "2 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Bottle, Glass | Weight: 2 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Bucket",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Bucket",
+			"Weight": "2 lb.",
+			"Cost": "5 CP"
+		},
+		"descricao": "Item: Bucket | Weight: 2 lb. | Cost: 5 CP"
+	},
+	{
+		"nome": "Burglar's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Burglar's Pack",
+			"Weight": "42 lb.",
+			"Cost": "16 GP"
+		},
+		"descricao": "Item: Burglar's Pack | Weight: 42 lb. | Cost: 16 GP"
+	},
+	{
+		"nome": "Caltrops",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Caltrops",
+			"Weight": "2 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Caltrops | Weight: 2 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Candle",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Candle",
+			"Weight": "—",
+			"Cost": "1 CP"
+		},
+		"descricao": "Item: Candle | Weight: — | Cost: 1 CP"
+	},
+	{
+		"nome": "Case, Crossbow Bolt",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Case, Crossbow Bolt",
+			"Weight": "1 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Case, Crossbow Bolt | Weight: 1 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Case, Map or Scroll",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Case, Map or Scroll",
+			"Weight": "1 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Case, Map or Scroll | Weight: 1 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Chain",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Chain",
+			"Weight": "10 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Chain | Weight: 10 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Chest",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Chest",
+			"Weight": "25 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Chest | Weight: 25 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Climber's Kit",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Climber's Kit",
+			"Weight": "12 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Climber's Kit | Weight: 12 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Clothes, Fine",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Clothes, Fine",
+			"Weight": "6 lb.",
+			"Cost": "15 GP"
+		},
+		"descricao": "Item: Clothes, Fine | Weight: 6 lb. | Cost: 15 GP"
+	},
+	{
+		"nome": "Clothes, Traveler's",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Clothes, Traveler's",
+			"Weight": "4 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Clothes, Traveler's | Weight: 4 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Component Pouch",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Component Pouch",
+			"Weight": "2 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Component Pouch | Weight: 2 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Costume",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Costume",
+			"Weight": "4 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Costume | Weight: 4 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Crowbar",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Crowbar",
+			"Weight": "5 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Crowbar | Weight: 5 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Diplomat's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Diplomat's Pack",
+			"Weight": "39 lb.",
+			"Cost": "39 GP"
+		},
+		"descricao": "Item: Diplomat's Pack | Weight: 39 lb. | Cost: 39 GP"
+	},
+	{
+		"nome": "Druidic Focus",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Druidic Focus",
+			"Weight": "Varies",
+			"Cost": "Varies"
+		},
+		"descricao": "Item: Druidic Focus | Weight: Varies | Cost: Varies"
+	},
+	{
+		"nome": "Dungeoneer's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Dungeoneer's Pack",
+			"Weight": "55 lb.",
+			"Cost": "12 GP"
+		},
+		"descricao": "Item: Dungeoneer's Pack | Weight: 55 lb. | Cost: 12 GP"
+	},
+	{
+		"nome": "Entertainer's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Entertainer's Pack",
+			"Weight": "58½ lb.",
+			"Cost": "40 GP"
+		},
+		"descricao": "Item: Entertainer's Pack | Weight: 58½ lb. | Cost: 40 GP"
+	},
+	{
+		"nome": "Explorer's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Explorer's Pack",
+			"Weight": "55 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Explorer's Pack | Weight: 55 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Flask",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Flask",
+			"Weight": "1 lb.",
+			"Cost": "2 CP"
+		},
+		"descricao": "Item: Flask | Weight: 1 lb. | Cost: 2 CP"
+	},
+	{
+		"nome": "Grappling Hook",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Grappling Hook",
+			"Weight": "4 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Grappling Hook | Weight: 4 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Healer's Kit",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Healer's Kit",
+			"Weight": "3 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Healer's Kit | Weight: 3 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Holy Symbol",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Holy Symbol",
+			"Weight": "Varies",
+			"Cost": "Varies"
+		},
+		"descricao": "Item: Holy Symbol | Weight: Varies | Cost: Varies"
+	},
+	{
+		"nome": "Holy Water",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Holy Water",
+			"Weight": "1 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Holy Water | Weight: 1 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Hunting Trap",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Hunting Trap",
+			"Weight": "25 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Hunting Trap | Weight: 25 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Ink",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ink",
+			"Weight": "—",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Ink | Weight: — | Cost: 10 GP"
+	},
+	{
+		"nome": "Ink Pen",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ink Pen",
+			"Weight": "—",
+			"Cost": "2 CP"
+		},
+		"descricao": "Item: Ink Pen | Weight: — | Cost: 2 CP"
+	},
+	{
+		"nome": "Jug",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Jug",
+			"Weight": "4 lb.",
+			"Cost": "2 CP"
+		},
+		"descricao": "Item: Jug | Weight: 4 lb. | Cost: 2 CP"
+	},
+	{
+		"nome": "Ladder",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ladder",
+			"Weight": "25 lb.",
+			"Cost": "1 SP"
+		},
+		"descricao": "Item: Ladder | Weight: 25 lb. | Cost: 1 SP"
+	},
+	{
+		"nome": "Lamp",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Lamp",
+			"Weight": "1 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Lamp | Weight: 1 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Lantern, Bullseye",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Lantern, Bullseye",
+			"Weight": "2 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Lantern, Bullseye | Weight: 2 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Lantern, Hooded",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Lantern, Hooded",
+			"Weight": "2 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Lantern, Hooded | Weight: 2 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Lock",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Lock",
+			"Weight": "1 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Lock | Weight: 1 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Magnifying Glass",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Magnifying Glass",
+			"Weight": "—",
+			"Cost": "100 GP"
+		},
+		"descricao": "Item: Magnifying Glass | Weight: — | Cost: 100 GP"
+	},
+	{
+		"nome": "Manacles",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Manacles",
+			"Weight": "6 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Manacles | Weight: 6 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Map",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Map",
+			"Weight": "—",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Map | Weight: — | Cost: 1 GP"
+	},
+	{
+		"nome": "Mirror",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Mirror",
+			"Weight": "1/2 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Mirror | Weight: 1/2 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Net",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Net",
+			"Weight": "3 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Net | Weight: 3 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Oil",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Oil",
+			"Weight": "1 lb.",
+			"Cost": "1 SP"
+		},
+		"descricao": "Item: Oil | Weight: 1 lb. | Cost: 1 SP"
+	},
+	{
+		"nome": "Paper",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Paper",
+			"Weight": "—",
+			"Cost": "2 SP"
+		},
+		"descricao": "Item: Paper | Weight: — | Cost: 2 SP"
+	},
+	{
+		"nome": "Parchment",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Parchment",
+			"Weight": "—",
+			"Cost": "1 SP"
+		},
+		"descricao": "Item: Parchment | Weight: — | Cost: 1 SP"
+	},
+	{
+		"nome": "Perfume",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Perfume",
+			"Weight": "—",
+			"Cost": "5 GP"
+		},
+		"descricao": "Item: Perfume | Weight: — | Cost: 5 GP"
+	},
+	{
+		"nome": "Poison, Basic",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Poison, Basic",
+			"Weight": "—",
+			"Cost": "100 GP"
+		},
+		"descricao": "Item: Poison, Basic | Weight: — | Cost: 100 GP"
+	},
+	{
+		"nome": "Pole",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Pole",
+			"Weight": "7 lb.",
+			"Cost": "5 CP"
+		},
+		"descricao": "Item: Pole | Weight: 7 lb. | Cost: 5 CP"
+	},
+	{
+		"nome": "Pot, Iron",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Pot, Iron",
+			"Weight": "10 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Pot, Iron | Weight: 10 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Potion of Healing",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Potion of Healing",
+			"Weight": "1/2 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Potion of Healing | Weight: 1/2 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Pouch",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Pouch",
+			"Weight": "1 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Pouch | Weight: 1 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Priest's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Priest's Pack",
+			"Weight": "29 lb.",
+			"Cost": "33 GP"
+		},
+		"descricao": "Item: Priest's Pack | Weight: 29 lb. | Cost: 33 GP"
+	},
+	{
+		"nome": "Quiver",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Quiver",
+			"Weight": "1 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Quiver | Weight: 1 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Ram, Portable",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Ram, Portable",
+			"Weight": "35 lb.",
+			"Cost": "4 GP"
+		},
+		"descricao": "Item: Ram, Portable | Weight: 35 lb. | Cost: 4 GP"
+	},
+	{
+		"nome": "Rations",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Rations",
+			"Weight": "2 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Rations | Weight: 2 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Robe",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Robe",
+			"Weight": "4 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Robe | Weight: 4 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Rope",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Rope",
+			"Weight": "5 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Rope | Weight: 5 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Sack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Sack",
+			"Weight": "1/2 lb.",
+			"Cost": "1 CP"
+		},
+		"descricao": "Item: Sack | Weight: 1/2 lb. | Cost: 1 CP"
+	},
+	{
+		"nome": "Scholar's Pack",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Scholar's Pack",
+			"Weight": "22 lb.",
+			"Cost": "40 GP"
+		},
+		"descricao": "Item: Scholar's Pack | Weight: 22 lb. | Cost: 40 GP"
+	},
+	{
+		"nome": "Shovel",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Shovel",
+			"Weight": "5 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Shovel | Weight: 5 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Signal Whistle",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Signal Whistle",
+			"Weight": "—",
+			"Cost": "5 CP"
+		},
+		"descricao": "Item: Signal Whistle | Weight: — | Cost: 5 CP"
+	},
+	{
+		"nome": "Spell Scroll (Cantrip)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Spell Scroll (Cantrip)",
+			"Weight": "—",
+			"Cost": "30 GP"
+		},
+		"descricao": "Item: Spell Scroll (Cantrip) | Weight: — | Cost: 30 GP"
+	},
+	{
+		"nome": "Spell Scroll (Level 1)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Spell Scroll (Level 1)",
+			"Weight": "—",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Spell Scroll (Level 1) | Weight: — | Cost: 50 GP"
+	},
+	{
+		"nome": "Spikes, Iron",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Spikes, Iron",
+			"Weight": "5 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Spikes, Iron | Weight: 5 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Spyglass",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Spyglass",
+			"Weight": "1 lb.",
+			"Cost": "1,000 GP"
+		},
+		"descricao": "Item: Spyglass | Weight: 1 lb. | Cost: 1,000 GP"
+	},
+	{
+		"nome": "String",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "String",
+			"Weight": "—",
+			"Cost": "1 SP"
+		},
+		"descricao": "Item: String | Weight: — | Cost: 1 SP"
+	},
+	{
+		"nome": "Tent",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Tent",
+			"Weight": "20 lb.",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Tent | Weight: 20 lb. | Cost: 2 GP"
+	},
+	{
+		"nome": "Tinderbox",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Tinderbox",
+			"Weight": "1 lb.",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Tinderbox | Weight: 1 lb. | Cost: 5 SP"
+	},
+	{
+		"nome": "Torch",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Torch",
+			"Weight": "1 lb.",
+			"Cost": "1 CP"
+		},
+		"descricao": "Item: Torch | Weight: 1 lb. | Cost: 1 CP"
+	},
+	{
+		"nome": "Vial",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Vial",
+			"Weight": "—",
+			"Cost": "1 GP"
+		},
+		"descricao": "Item: Vial | Weight: — | Cost: 1 GP"
+	},
+	{
+		"nome": "Waterskin",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Waterskin",
+			"Weight": "5 lb. (full)",
+			"Cost": "2 SP"
+		},
+		"descricao": "Item: Waterskin | Weight: 5 lb. (full) | Cost: 2 SP"
+	},
+	{
+		"nome": "Arrows",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Type": "Arrows",
+			"Amount": "20",
+			"Storage": "Quiver",
+			"Weight": "1 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Type: Arrows | Amount: 20 | Storage: Quiver | Weight: 1 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Bolts",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Type": "Bolts",
+			"Amount": "20",
+			"Storage": "Case",
+			"Weight": "1½ lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Type: Bolts | Amount: 20 | Storage: Case | Weight: 1½ lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Bullets, Firearm",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Type": "Bullets, Firearm",
+			"Amount": "10",
+			"Storage": "Pouch",
+			"Weight": "2 lb.",
+			"Cost": "3 GP"
+		},
+		"descricao": "Type: Bullets, Firearm | Amount: 10 | Storage: Pouch | Weight: 2 lb. | Cost: 3 GP"
+	},
+	{
+		"nome": "Bullets, Sling",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Type": "Bullets, Sling",
+			"Amount": "20",
+			"Storage": "Pouch",
+			"Weight": "1½ lb.",
+			"Cost": "4 CP"
+		},
+		"descricao": "Type: Bullets, Sling | Amount: 20 | Storage: Pouch | Weight: 1½ lb. | Cost: 4 CP"
+	},
+	{
+		"nome": "Needles",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Type": "Needles",
+			"Amount": "50",
+			"Storage": "Pouch",
+			"Weight": "1 lb.",
+			"Cost": "1 GP"
+		},
+		"descricao": "Type: Needles | Amount: 50 | Storage: Pouch | Weight: 1 lb. | Cost: 1 GP"
+	},
+	{
+		"nome": "Crystal",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Crystal",
+			"Weight": "1 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Focus: Crystal | Weight: 1 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Orb",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Orb",
+			"Weight": "3 lb.",
+			"Cost": "20 GP"
+		},
+		"descricao": "Focus: Orb | Weight: 3 lb. | Cost: 20 GP"
+	},
+	{
+		"nome": "Rod",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Rod",
+			"Weight": "2 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Focus: Rod | Weight: 2 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Staff (also a Quarterstaff)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Staff (also a Quarterstaff)",
+			"Weight": "4 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Focus: Staff (also a Quarterstaff) | Weight: 4 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Wand",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Wand",
+			"Weight": "1 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Focus: Wand | Weight: 1 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Sprig of mistletoe",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Sprig of mistletoe",
+			"Weight": "—",
+			"Cost": "1 GP"
+		},
+		"descricao": "Focus: Sprig of mistletoe | Weight: — | Cost: 1 GP"
+	},
+	{
+		"nome": "Wooden staff (also a Quarterstaff)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Wooden staff (also a Quarterstaff)",
+			"Weight": "4 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Focus: Wooden staff (also a Quarterstaff) | Weight: 4 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Yew wand",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Focus": "Yew wand",
+			"Weight": "1 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Focus: Yew wand | Weight: 1 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Amulet (worn or held)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Symbol": "Amulet (worn or held)",
+			"Weight": "1 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Symbol: Amulet (worn or held) | Weight: 1 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Emblem (borne on fabric or a Shield)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Symbol": "Emblem (borne on fabric or a Shield)",
+			"Weight": "—",
+			"Cost": "5 GP"
+		},
+		"descricao": "Symbol: Emblem (borne on fabric or a Shield) | Weight: — | Cost: 5 GP"
+	},
+	{
+		"nome": "Reliquary (held)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Symbol": "Reliquary (held)",
+			"Weight": "2 lb.",
+			"Cost": "5 GP"
+		},
+		"descricao": "Symbol: Reliquary (held) | Weight: 2 lb. | Cost: 5 GP"
+	},
+	{
+		"nome": "Camel",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Camel",
+			"Carrying Capacity": "450 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Camel | Carrying Capacity: 450 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Elephant",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Elephant",
+			"Carrying Capacity": "1,320 lb.",
+			"Cost": "200 GP"
+		},
+		"descricao": "Item: Elephant | Carrying Capacity: 1,320 lb. | Cost: 200 GP"
+	},
+	{
+		"nome": "Horse, Draft",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Horse, Draft",
+			"Carrying Capacity": "540 lb.",
+			"Cost": "50 GP"
+		},
+		"descricao": "Item: Horse, Draft | Carrying Capacity: 540 lb. | Cost: 50 GP"
+	},
+	{
+		"nome": "Horse, Riding",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Horse, Riding",
+			"Carrying Capacity": "480 lb.",
+			"Cost": "75 GP"
+		},
+		"descricao": "Item: Horse, Riding | Carrying Capacity: 480 lb. | Cost: 75 GP"
+	},
+	{
+		"nome": "Mastiff",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Mastiff",
+			"Carrying Capacity": "195 lb.",
+			"Cost": "25 GP"
+		},
+		"descricao": "Item: Mastiff | Carrying Capacity: 195 lb. | Cost: 25 GP"
+	},
+	{
+		"nome": "Mule",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Mule",
+			"Carrying Capacity": "420 lb.",
+			"Cost": "8 GP"
+		},
+		"descricao": "Item: Mule | Carrying Capacity: 420 lb. | Cost: 8 GP"
+	},
+	{
+		"nome": "Pony",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Pony",
+			"Carrying Capacity": "225 lb.",
+			"Cost": "30 GP"
+		},
+		"descricao": "Item: Pony | Carrying Capacity: 225 lb. | Cost: 30 GP"
+	},
+	{
+		"nome": "Warhorse",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Warhorse",
+			"Carrying Capacity": "540 lb.",
+			"Cost": "400 GP"
+		},
+		"descricao": "Item: Warhorse | Carrying Capacity: 540 lb. | Cost: 400 GP"
+	},
+	{
+		"nome": "Carriage",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Carriage",
+			"Weight": "600 lb.",
+			"Cost": "100 GP"
+		},
+		"descricao": "Item: Carriage | Weight: 600 lb. | Cost: 100 GP"
+	},
+	{
+		"nome": "Cart",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Cart",
+			"Weight": "200 lb.",
+			"Cost": "15 GP"
+		},
+		"descricao": "Item: Cart | Weight: 200 lb. | Cost: 15 GP"
+	},
+	{
+		"nome": "Chariot",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Chariot",
+			"Weight": "100 lb.",
+			"Cost": "250 GP"
+		},
+		"descricao": "Item: Chariot | Weight: 100 lb. | Cost: 250 GP"
+	},
+	{
+		"nome": "Feed per day",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Feed per day",
+			"Weight": "10 lb.",
+			"Cost": "5 CP"
+		},
+		"descricao": "Item: Feed per day | Weight: 10 lb. | Cost: 5 CP"
+	},
+	{
+		"nome": "Saddle",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Saddle",
+			"Weight": "",
+			"Cost": ""
+		},
+		"descricao": "Item: Saddle"
+	},
+	{
+		"nome": "Exotic",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Exotic",
+			"Weight": "40 lb.",
+			"Cost": "60 GP"
+		},
+		"descricao": "Item: Exotic | Weight: 40 lb. | Cost: 60 GP"
+	},
+	{
+		"nome": "Military",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Military",
+			"Weight": "30 lb.",
+			"Cost": "20 GP"
+		},
+		"descricao": "Item: Military | Weight: 30 lb. | Cost: 20 GP"
+	},
+	{
+		"nome": "Riding",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Riding",
+			"Weight": "25 lb.",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Riding | Weight: 25 lb. | Cost: 10 GP"
+	},
+	{
+		"nome": "Sled",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Sled",
+			"Weight": "300 lb.",
+			"Cost": "20 GP"
+		},
+		"descricao": "Item: Sled | Weight: 300 lb. | Cost: 20 GP"
+	},
+	{
+		"nome": "Stabling per day",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Stabling per day",
+			"Weight": "—",
+			"Cost": "5 SP"
+		},
+		"descricao": "Item: Stabling per day | Weight: — | Cost: 5 SP"
+	},
+	{
+		"nome": "Wagon",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Wagon",
+			"Weight": "400 lb.",
+			"Cost": "35 GP"
+		},
+		"descricao": "Item: Wagon | Weight: 400 lb. | Cost: 35 GP"
+	},
+	{
+		"nome": "Airship",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Airship",
+			"Speed": "8 mph",
+			"Crew": "10",
+			"Passengers": "20",
+			"Cargo (Tons)": "1",
+			"AC": "13",
+			"HP": "300",
+			"Damage Threshold": "—",
+			"Cost": "40,000 GP"
+		},
+		"descricao": "Ship: Airship | Speed: 8 mph | Crew: 10 | Passengers: 20 | Cargo (Tons): 1 | AC: 13 | HP: 300 | Damage Threshold: — | Cost: 40,000 GP"
+	},
+	{
+		"nome": "Galley",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Galley",
+			"Speed": "4 mph",
+			"Crew": "80",
+			"Passengers": "—",
+			"Cargo (Tons)": "150",
+			"AC": "15",
+			"HP": "500",
+			"Damage Threshold": "20",
+			"Cost": "30,000 GP"
+		},
+		"descricao": "Ship: Galley | Speed: 4 mph | Crew: 80 | Passengers: — | Cargo (Tons): 150 | AC: 15 | HP: 500 | Damage Threshold: 20 | Cost: 30,000 GP"
+	},
+	{
+		"nome": "Keelboat",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Keelboat",
+			"Speed": "1 mph",
+			"Crew": "1",
+			"Passengers": "6",
+			"Cargo (Tons)": "1/2",
+			"AC": "15",
+			"HP": "100",
+			"Damage Threshold": "10",
+			"Cost": "3,000 GP"
+		},
+		"descricao": "Ship: Keelboat | Speed: 1 mph | Crew: 1 | Passengers: 6 | Cargo (Tons): 1/2 | AC: 15 | HP: 100 | Damage Threshold: 10 | Cost: 3,000 GP"
+	},
+	{
+		"nome": "Longship",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Longship",
+			"Speed": "3 mph",
+			"Crew": "40",
+			"Passengers": "150",
+			"Cargo (Tons)": "10",
+			"AC": "15",
+			"HP": "300",
+			"Damage Threshold": "15",
+			"Cost": "10,000 GP"
+		},
+		"descricao": "Ship: Longship | Speed: 3 mph | Crew: 40 | Passengers: 150 | Cargo (Tons): 10 | AC: 15 | HP: 300 | Damage Threshold: 15 | Cost: 10,000 GP"
+	},
+	{
+		"nome": "Rowboat",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Rowboat",
+			"Speed": "1½ mph",
+			"Crew": "1",
+			"Passengers": "3",
+			"Cargo (Tons)": "—",
+			"AC": "11",
+			"HP": "50",
+			"Damage Threshold": "—",
+			"Cost": "50 GP"
+		},
+		"descricao": "Ship: Rowboat | Speed: 1½ mph | Crew: 1 | Passengers: 3 | Cargo (Tons): — | AC: 11 | HP: 50 | Damage Threshold: — | Cost: 50 GP"
+	},
+	{
+		"nome": "Sailing Ship",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Sailing Ship",
+			"Speed": "2 mph",
+			"Crew": "20",
+			"Passengers": "20",
+			"Cargo (Tons)": "100",
+			"AC": "15",
+			"HP": "300",
+			"Damage Threshold": "15",
+			"Cost": "10,000 GP"
+		},
+		"descricao": "Ship: Sailing Ship | Speed: 2 mph | Crew: 20 | Passengers: 20 | Cargo (Tons): 100 | AC: 15 | HP: 300 | Damage Threshold: 15 | Cost: 10,000 GP"
+	},
+	{
+		"nome": "Warship",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Ship": "Warship",
+			"Speed": "2½ mph",
+			"Crew": "60",
+			"Passengers": "60",
+			"Cargo (Tons)": "200",
+			"AC": "15",
+			"HP": "500",
+			"Damage Threshold": "20",
+			"Cost": "25,000 GP"
+		},
+		"descricao": "Ship: Warship | Speed: 2½ mph | Crew: 60 | Passengers: 60 | Cargo (Tons): 200 | AC: 15 | HP: 500 | Damage Threshold: 20 | Cost: 25,000 GP"
+	},
+	{
+		"nome": "Inn Stay per Day",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Meal",
+			"Cost": ""
+		},
+		"descricao": "Item: Meal"
+	},
+	{
+		"nome": "Ale (mug)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Comfortable",
+			"Cost": "8 SP"
+		},
+		"descricao": "Item: Comfortable | Cost: 8 SP"
+	},
+	{
+		"nome": "Bread (loaf)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Wealthy",
+			"Cost": "2 GP"
+		},
+		"descricao": "Item: Wealthy | Cost: 2 GP"
+	},
+	{
+		"nome": "Cheese (wedge)",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Aristocratic",
+			"Cost": "4 GP"
+		},
+		"descricao": "Item: Aristocratic | Cost: 4 GP"
+	},
+	{
+		"nome": "Squalid",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Squalid",
+			"Cost": "1 CP"
+		},
+		"descricao": "Item: Squalid | Cost: 1 CP"
+	},
+	{
+		"nome": "Poor",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Poor",
+			"Cost": "2 CP"
+		},
+		"descricao": "Item: Poor | Cost: 2 CP"
+	},
+	{
+		"nome": "Modest",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Modest",
+			"Cost": "1 SP"
+		},
+		"descricao": "Item: Modest | Cost: 1 SP"
+	},
+	{
+		"nome": "Comfortable",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Wine (bottle)",
+			"Cost": ""
+		},
+		"descricao": "Item: Wine (bottle)"
+	},
+	{
+		"nome": "Wealthy",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Common",
+			"Cost": "2 SP"
+		},
+		"descricao": "Item: Common | Cost: 2 SP"
+	},
+	{
+		"nome": "Aristocratic",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Item": "Fine",
+			"Cost": "10 GP"
+		},
+		"descricao": "Item: Fine | Cost: 10 GP"
+	},
+	{
+		"nome": "Skilled hireling",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Service": "Skilled hireling",
+			"Cost": "2 GP per day"
+		},
+		"descricao": "Service: Skilled hireling | Cost: 2 GP per day"
+	},
+	{
+		"nome": "Untrained hireling",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Service": "Untrained hireling",
+			"Cost": "2 SP per day"
+		},
+		"descricao": "Service: Untrained hireling | Cost: 2 SP per day"
+	},
+	{
+		"nome": "Messenger",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Service": "Messenger",
+			"Cost": "2 CP per mile"
+		},
+		"descricao": "Service: Messenger | Cost: 2 CP per mile"
+	},
+	{
+		"nome": "Cantrip",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "Cantrip",
+			"Availability": "Village, town, or city",
+			"Cost": "30 GP"
+		},
+		"descricao": "Spell Level: Cantrip | Availability: Village, town, or city | Cost: 30 GP"
+	},
+	{
+		"nome": "1",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "1",
+			"Availability": "Village, town, or city",
+			"Cost": "50 GP"
+		},
+		"descricao": "Spell Level: 1 | Availability: Village, town, or city | Cost: 50 GP"
+	},
+	{
+		"nome": "2",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "2",
+			"Availability": "Village, town, or city",
+			"Cost": "200 GP"
+		},
+		"descricao": "Spell Level: 2 | Availability: Village, town, or city | Cost: 200 GP"
+	},
+	{
+		"nome": "3",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "3",
+			"Availability": "Town or city only",
+			"Cost": "300 GP"
+		},
+		"descricao": "Spell Level: 3 | Availability: Town or city only | Cost: 300 GP"
+	},
+	{
+		"nome": "4–5",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "4–5",
+			"Availability": "Town or city only",
+			"Cost": "2,000 GP"
+		},
+		"descricao": "Spell Level: 4–5 | Availability: Town or city only | Cost: 2,000 GP"
+	},
+	{
+		"nome": "6–8",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "6–8",
+			"Availability": "City only",
+			"Cost": "20,000 GP"
+		},
+		"descricao": "Spell Level: 6–8 | Availability: City only | Cost: 20,000 GP"
+	},
+	{
+		"nome": "9",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "9",
+			"Availability": "City only",
+			"Cost": "100,000 GP"
+		},
+		"descricao": "Spell Level: 9 | Availability: City only | Cost: 100,000 GP"
+	},
+	{
+		"nome": "Cantrip",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "Cantrip",
+			"Time": "1 day",
+			"Cost": "15 GP"
+		},
+		"descricao": "Spell Level: Cantrip | Time: 1 day | Cost: 15 GP"
+	},
+	{
+		"nome": "1",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "1",
+			"Time": "1 day",
+			"Cost": "25 GP"
+		},
+		"descricao": "Spell Level: 1 | Time: 1 day | Cost: 25 GP"
+	},
+	{
+		"nome": "2",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "2",
+			"Time": "3 days",
+			"Cost": "100 GP"
+		},
+		"descricao": "Spell Level: 2 | Time: 3 days | Cost: 100 GP"
+	},
+	{
+		"nome": "3",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "3",
+			"Time": "5 days",
+			"Cost": "150 GP"
+		},
+		"descricao": "Spell Level: 3 | Time: 5 days | Cost: 150 GP"
+	},
+	{
+		"nome": "4",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "4",
+			"Time": "10 days",
+			"Cost": "1,000 GP"
+		},
+		"descricao": "Spell Level: 4 | Time: 10 days | Cost: 1,000 GP"
+	},
+	{
+		"nome": "5",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "5",
+			"Time": "25 days",
+			"Cost": "1,500 GP"
+		},
+		"descricao": "Spell Level: 5 | Time: 25 days | Cost: 1,500 GP"
+	},
+	{
+		"nome": "6",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "6",
+			"Time": "40 days",
+			"Cost": "10,000 GP"
+		},
+		"descricao": "Spell Level: 6 | Time: 40 days | Cost: 10,000 GP"
+	},
+	{
+		"nome": "7",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "7",
+			"Time": "50 days",
+			"Cost": "12,500 GP"
+		},
+		"descricao": "Spell Level: 7 | Time: 50 days | Cost: 12,500 GP"
+	},
+	{
+		"nome": "8",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "8",
+			"Time": "60 days",
+			"Cost": "15,000 GP"
+		},
+		"descricao": "Spell Level: 8 | Time: 60 days | Cost: 15,000 GP"
+	},
+	{
+		"nome": "9",
+		"categoria": "Equipamento",
+		"detalhes": {
+			"Spell Level": "9",
+			"Time": "120 days",
+			"Cost": "50,000 GP"
+		},
+		"descricao": "Spell Level: 9 | Time: 120 days | Cost: 50,000 GP"
+	},
+	{
+		"nome": "Acid",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Acid (25 GP)"
+		},
+		"descricao": "When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage."
+	},
+	{
+		"nome": "Alchemist's Fire",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Alchemist's Fire (50 GP)"
+		},
+		"descricao": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist's Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see \"Rules Glossary\")."
+	},
+	{
+		"nome": "Ammunition",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ammunition (Varies)"
+		},
+		"descricao": "Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\n\n**Adventuring Gear**\n\n \n \n \n Item \n Weight \n Cost \n \n \n \n \n Acid \n 1 lb. \n 25 GP \n \n \n Alchemist's Fire \n 1 lb. \n 50 GP \n \n \n Ammunition \n Varies \n Varies \n \n \n Antitoxin \n — \n 50 GP \n \n \n Arcane Focus \n Varies \n Varies \n \n \n Backpack \n 5 lb. \n 2 GP \n \n \n Ball Bearings \n 2 lb. \n 1 GP \n \n \n Barrel \n 70 lb. \n 2 GP \n \n \n Basket \n 2 lb. \n 4 SP \n \n \n Bedroll \n 7 lb. \n 1 GP \n \n \n Bell \n — \n 1 GP \n \n \n Blanket \n 3 lb. \n 5 SP \n \n \n Block and Tackle \n 5 lb. \n 1 GP \n \n \n Book \n 5 lb. \n 25 GP \n \n \n Bottle, Glass \n 2 lb. \n 2 GP \n \n \n Bucket \n 2 lb. \n 5 CP \n \n \n Burglar's Pack \n 42 lb. \n 16 GP \n \n \n Caltrops \n 2 lb. \n 1 GP \n \n \n Candle \n — \n 1 CP \n \n \n Case, Crossbow Bolt \n 1 lb. \n 1 GP \n \n \n Case, Map or Scroll \n 1 lb. \n 1 GP \n \n \n Chain \n 10 lb. \n 5 GP \n \n \n Chest \n 25 lb. \n 5 GP \n \n \n Climber's Kit \n 12 lb. \n 25 GP \n \n \n Clothes, Fine \n 6 lb. \n 15 GP \n \n \n Clothes, Traveler's \n 4 lb. \n 2 GP \n \n \n Component Pouch \n 2 lb. \n 25 GP \n \n \n Costume \n 4 lb. \n 5 GP \n \n \n Crowbar \n 5 lb. \n 2 GP \n \n \n Diplomat's Pack \n 39 lb. \n 39 GP \n \n \n Druidic Focus \n Varies \n Varies \n \n \n Dungeoneer's Pack \n 55 lb. \n 12 GP \n \n \n Entertainer's Pack \n 58½ lb. \n 40 GP \n \n \n Explorer's Pack \n 55 lb. \n 10 GP \n \n \n Flask \n 1 lb. \n 2 CP \n \n \n Grappling Hook \n 4 lb. \n 2 GP \n \n \n Healer's Kit \n 3 lb. \n 5 GP \n \n \n Holy Symbol \n Varies \n Varies \n \n \n Holy Water \n 1 lb. \n 25 GP \n \n \n Hunting Trap \n 25 lb. \n 5 GP \n \n \n Ink \n — \n 10 GP \n \n \n Ink Pen \n — \n 2 CP \n \n \n Jug \n 4 lb. \n 2 CP \n \n \n Ladder \n 25 lb. \n 1 SP \n \n \n Lamp \n 1 lb. \n 5 SP \n \n \n Lantern, Bullseye \n 2 lb. \n 10 GP \n \n \n Lantern, Hooded \n 2 lb. \n 5 GP \n \n \n Lock \n 1 lb. \n 10 GP \n \n \n Magnifying Glass \n — \n 100 GP \n \n \n Manacles \n 6 lb. \n 2 GP \n \n \n Map \n — \n 1 GP \n \n \n Mirror \n 1/2 lb. \n 5 GP \n \n \n Net \n 3 lb. \n 1 GP \n \n \n Oil \n 1 lb. \n 1 SP \n \n \n Paper \n — \n 2 SP \n \n \n Parchment \n — \n 1 SP \n \n \n Perfume \n — \n 5 GP \n \n \n Poison, Basic \n — \n 100 GP \n \n \n Pole \n 7 lb. \n 5 CP \n \n \n Pot, Iron \n 10 lb. \n 2 GP \n \n \n Potion of Healing \n 1/2 lb. \n 50 GP \n \n \n Pouch \n 1 lb. \n 5 SP \n \n \n Priest's Pack \n 29 lb. \n 33 GP \n \n \n Quiver \n 1 lb. \n 1 GP \n \n \n Ram, Portable \n 35 lb. \n 4 GP \n \n \n Rations \n 2 lb. \n 5 SP \n \n \n Robe \n 4 lb. \n 1 GP \n \n \n Rope \n 5 lb. \n 1 GP \n \n \n Sack \n 1/2 lb. \n 1 CP \n \n \n Scholar's Pack \n 22 lb. \n 40 GP \n \n \n Shovel \n 5 lb. \n 2 GP \n \n \n Signal Whistle \n — \n 5 CP \n \n \n Spell Scroll (Cantrip) \n — \n 30 GP \n \n \n Spell Scroll (Level 1) \n — \n 50 GP \n \n \n Spikes, Iron \n 5 lb. \n 1 GP \n \n \n Spyglass \n 1 lb. \n 1,000 GP \n \n \n String \n — \n 1 SP \n \n \n Tent \n 20 lb. \n 2 GP \n \n \n Tinderbox \n 1 lb. \n 5 SP \n \n \n Torch \n 1 lb. \n 1 CP \n \n \n Vial \n — \n 1 GP \n \n \n Waterskin \n 5 lb. (full) \n 2 SP \n \n \n \n\n**Ammunition**\n\n \n \n \n Type \n Amount \n Storage \n Weight \n Cost \n \n \n \n \n Arrows \n 20 \n Quiver \n 1 lb. \n 1 GP \n \n \n Bolts \n 20 \n Case \n 1½ lb. \n 1 GP \n \n \n Bullets, Firearm \n 10 \n Pouch \n 2 lb. \n 3 GP \n \n \n Bullets, Sling \n 20 \n Pouch \n 1½ lb. \n 4 CP \n \n \n Needles \n 50 \n Pouch \n 1 lb. \n 1 GP"
+	},
+	{
+		"nome": "Antitoxin",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Antitoxin (50 GP)"
+		},
+		"descricao": "As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour."
+	},
+	{
+		"nome": "Arcane Focus",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Arcane Focus (Varies)"
+		},
+		"descricao": "An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\n\n**Arcane Focuses**\n\n \n \n \n Focus \n Weight \n Cost \n \n \n \n \n Crystal \n 1 lb. \n 10 GP \n \n \n Orb \n 3 lb. \n 20 GP \n \n \n Rod \n 2 lb. \n 10 GP \n \n \n Staff (also a Quarterstaff) \n 4 lb. \n 5 GP \n \n \n Wand \n 1 lb. \n 10 GP"
+	},
+	{
+		"nome": "Backpack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Backpack (2 GP)"
+		},
+		"descricao": "A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag."
+	},
+	{
+		"nome": "Ball Bearings",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ball Bearings (1 GP)"
+		},
+		"descricao": "As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings."
+	},
+	{
+		"nome": "Barrel",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Barrel (2 GP)"
+		},
+		"descricao": "A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods."
+	},
+	{
+		"nome": "Basket",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Basket (4 SP)"
+		},
+		"descricao": "A Basket holds up to 40 pounds within 2 cubic feet."
+	},
+	{
+		"nome": "Bedroll",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Bedroll (1 GP)"
+		},
+		"descricao": "A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see \"Gameplay Toolbox\")."
+	},
+	{
+		"nome": "Bell",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Bell (1 GP)"
+		},
+		"descricao": "When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away."
+	},
+	{
+		"nome": "Blanket",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Blanket (5 SP)"
+		},
+		"descricao": "While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see \"Gameplay Toolbox\")."
+	},
+	{
+		"nome": "Block and Tackle",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Block and Tackle (1 GP)"
+		},
+		"descricao": "A Block and Tackle allows you to hoist up to four times the weight you can normally lift."
+	},
+	{
+		"nome": "Book",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Book (25 GP)"
+		},
+		"descricao": "A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic."
+	},
+	{
+		"nome": "Bottle, Glass",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Bottle, Glass (2 GP)"
+		},
+		"descricao": "A Glass Bottle holds up to 1½ pints."
+	},
+	{
+		"nome": "Bucket",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Bucket (5 CP)"
+		},
+		"descricao": "A Bucket holds up to half a cubic foot of contents."
+	},
+	{
+		"nome": "Burglar's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Burglar's Pack (16 GP)"
+		},
+		"descricao": "A Burglar's Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin."
+	},
+	{
+		"nome": "Caltrops",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Caltrops (1 GP)"
+		},
+		"descricao": "As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops."
+	},
+	{
+		"nome": "Candle",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Candle (1 CP)"
+		},
+		"descricao": "For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet."
+	},
+	{
+		"nome": "Case, Crossbow Bolt",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Case, Crossbow Bolt (1 GP)"
+		},
+		"descricao": "A Crossbow Bolt Case holds up to 20 Bolts."
+	},
+	{
+		"nome": "Case, Map or Scroll",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Case, Map or Scroll (1 GP)"
+		},
+		"descricao": "A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment."
+	},
+	{
+		"nome": "Chain",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Chain (5 GP)"
+		},
+		"descricao": "As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action."
+	},
+	{
+		"nome": "Chest",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Chest (5 GP)"
+		},
+		"descricao": "A Chest holds up to 12 cubic feet of contents."
+	},
+	{
+		"nome": "Climber's Kit",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Climber's Kit (25 GP)"
+		},
+		"descricao": "A Climber's Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber's Kit to anchor yourself; when you do, you can't fall more than 25 feet from the anchor point, and you can't move more than 25 feet from there without undoing the anchor as a Bonus Action."
+	},
+	{
+		"nome": "Clothes, Fine",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Clothes, Fine (15 GP)"
+		},
+		"descricao": "Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes."
+	},
+	{
+		"nome": "Clothes, Traveler's",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Clothes, Traveler's (2 GP)"
+		},
+		"descricao": "Traveler's Clothes are resilient garments designed for travel in various environments."
+	},
+	{
+		"nome": "Component Pouch",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Component Pouch (25 GP)"
+		},
+		"descricao": "A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells."
+	},
+	{
+		"nome": "Costume",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Costume (5 GP)"
+		},
+		"descricao": "While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents."
+	},
+	{
+		"nome": "Crowbar",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Crowbar (2 GP)"
+		},
+		"descricao": "Using a Crowbar gives you Advantage on Strength checks where the Crowbar's leverage can be applied."
+	},
+	{
+		"nome": "Diplomat's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Diplomat's Pack (39 GP)"
+		},
+		"descricao": "A Diplomat's Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox."
+	},
+	{
+		"nome": "Druidic Focus",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Druidic Focus (Varies)"
+		},
+		"descricao": "A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\n\n**Druidic Focuses**\n\n \n \n \n Focus \n Weight \n Cost \n \n \n \n \n Sprig of mistletoe \n — \n 1 GP \n \n \n Wooden staff (also a Quarterstaff) \n 4 lb. \n 5 GP \n \n \n Yew wand \n 1 lb. \n 10 GP"
+	},
+	{
+		"nome": "Dungeoneer's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Dungeoneer's Pack (12 GP)"
+		},
+		"descricao": "A Dungeoneer's Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin."
+	},
+	{
+		"nome": "Entertainer's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Entertainer's Pack (40 GP)"
+		},
+		"descricao": "An Entertainer's Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin."
+	},
+	{
+		"nome": "Explorer's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Explorer's Pack (10 GP)"
+		},
+		"descricao": "An Explorer's Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin."
+	},
+	{
+		"nome": "Flask",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Flask (2 CP)"
+		},
+		"descricao": "A Flask holds up to 1 pint."
+	},
+	{
+		"nome": "Grappling Hook",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Grappling Hook (2 GP)"
+		},
+		"descricao": "As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it."
+	},
+	{
+		"nome": "Healer's Kit",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Healer's Kit (5 GP)"
+		},
+		"descricao": "A Healer's Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check."
+	},
+	{
+		"nome": "Holy Symbol",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Holy Symbol (Varies)"
+		},
+		"descricao": "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\n\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\n\n**Holy Symbols**\n\n \n \n \n Symbol \n Weight \n Cost \n \n \n \n \n Amulet (worn or held) \n 1 lb. \n 5 GP \n \n \n Emblem (borne on fabric or a Shield) \n — \n 5 GP \n \n \n Reliquary (held) \n 2 lb. \n 5 GP"
+	},
+	{
+		"nome": "Holy Water",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Holy Water (25 GP)"
+		},
+		"descricao": "When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead."
+	},
+	{
+		"nome": "Hunting Trap",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Hunting Trap (5 GP)"
+		},
+		"descricao": "As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center.\n\nThe trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature."
+	},
+	{
+		"nome": "Ink",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ink (10 GP)"
+		},
+		"descricao": "Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages."
+	},
+	{
+		"nome": "Ink Pen",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ink Pen (2 CP)"
+		},
+		"descricao": "Using Ink, an Ink Pen is used to write or draw."
+	},
+	{
+		"nome": "Jug",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Jug (2 CP)"
+		},
+		"descricao": "A Jug holds up to 1 gallon."
+	},
+	{
+		"nome": "Ladder",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ladder (1 SP)"
+		},
+		"descricao": "A Ladder is 10 feet tall. You must climb to move up or down it."
+	},
+	{
+		"nome": "Lamp",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Lamp (5 SP)"
+		},
+		"descricao": "A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet."
+	},
+	{
+		"nome": "Lantern, Bullseye",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Lantern, Bullseye (10 GP)"
+		},
+		"descricao": "A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet."
+	},
+	{
+		"nome": "Lantern, Hooded",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Lantern, Hooded (5 GP)"
+		},
+		"descricao": "A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again."
+	},
+	{
+		"nome": "Lock",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Lock (10 GP)"
+		},
+		"descricao": "A Lock comes with a key. Without the key, a creature can use Thieves' Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+	},
+	{
+		"nome": "Magnifying Glass",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Magnifying Glass (100 GP)"
+		},
+		"descricao": "A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite."
+	},
+	{
+		"nome": "Manacles",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Manacles (2 GP)"
+		},
+		"descricao": "As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\n\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves' Tools to pick the Manacles' lock with a successful DC 15 Dexterity (Sleight of Hand) check."
+	},
+	{
+		"nome": "Map",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Map (1 GP)"
+		},
+		"descricao": "If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it."
+	},
+	{
+		"nome": "Mirror",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Mirror (5 GP)"
+		},
+		"descricao": "A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal."
+	},
+	{
+		"nome": "Net",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Net (1 GP)"
+		},
+		"descricao": "When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\n\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect."
+	},
+	{
+		"nome": "Oil",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Oil (1 SP)"
+		},
+		"descricao": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\n\n_Dousing a Creature or an Object._ When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\n\n_Dousing a Space._ You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\n\n_Fuel._ Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn't need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours."
+	},
+	{
+		"nome": "Paper",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Paper (2 SP)"
+		},
+		"descricao": "One sheet of Paper can hold about 250 handwritten words."
+	},
+	{
+		"nome": "Parchment",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Parchment (1 SP)"
+		},
+		"descricao": "One sheet of Parchment can hold about 250 handwritten words."
+	},
+	{
+		"nome": "Perfume",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Perfume (5 GP)"
+		},
+		"descricao": "Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself."
+	},
+	{
+		"nome": "Poison, Basic",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Poison, Basic (100 GP)"
+		},
+		"descricao": "As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first."
+	},
+	{
+		"nome": "Pole",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Pole (5 CP)"
+		},
+		"descricao": "A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check."
+	},
+	{
+		"nome": "Pot, Iron",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Pot, Iron (2 GP)"
+		},
+		"descricao": "An Iron Pot holds up to 1 gallon."
+	},
+	{
+		"nome": "Potion of Healing",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Potion of Healing (50 GP)"
+		},
+		"descricao": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points."
+	},
+	{
+		"nome": "Pouch",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Pouch (5 SP)"
+		},
+		"descricao": "A Pouch holds up to 6 pounds within one-fifth of a cubic foot."
+	},
+	{
+		"nome": "Priest's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Priest's Pack (33 GP)"
+		},
+		"descricao": "A Priest's Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox."
+	},
+	{
+		"nome": "Quiver",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Quiver (1 GP)"
+		},
+		"descricao": "A Quiver holds up to 20 Arrows."
+	},
+	{
+		"nome": "Ram, Portable",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ram, Portable (4 GP)"
+		},
+		"descricao": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check."
+	},
+	{
+		"nome": "Rations",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Rations (5 SP)"
+		},
+		"descricao": "Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See \"Malnutrition\" in \"Rules Glossary\" for the risks of not eating."
+	},
+	{
+		"nome": "Robe",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Robe (1 GP)"
+		},
+		"descricao": "A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols."
+	},
+	{
+		"nome": "Rope",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Rope (1 GP)"
+		},
+		"descricao": "As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\n\nYou can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action."
+	},
+	{
+		"nome": "Sack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Sack (1 CP)"
+		},
+		"descricao": "A Sack holds up to 30 pounds within 1 cubic foot."
+	},
+	{
+		"nome": "Scholar's Pack",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Scholar's Pack (40 GP)"
+		},
+		"descricao": "A Scholar's Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox."
+	},
+	{
+		"nome": "Shovel",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Shovel (2 GP)"
+		},
+		"descricao": "Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material."
+	},
+	{
+		"nome": "Signal Whistle",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Signal Whistle (5 CP)"
+		},
+		"descricao": "When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away."
+	},
+	{
+		"nome": "Spell Scroll",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Spell Scroll (Cantrip, 30 GP; Level 1, 50 GP)"
+		},
+		"descricao": "A _Spell Scroll_ (Cantrip) or _Spell Scroll_ (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components.\n\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed."
+	},
+	{
+		"nome": "Spikes, Iron",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Spikes, Iron (1 GP)"
+		},
+		"descricao": "Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike."
+	},
+	{
+		"nome": "Spyglass",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Spyglass (1,000 GP)"
+		},
+		"descricao": "Objects viewed through a Spyglass are magnified to twice their size."
+	},
+	{
+		"nome": "String",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "String (1 SP)"
+		},
+		"descricao": "String is 10 feet long. You can tie a knot in it as a Utilize action."
+	},
+	{
+		"nome": "Tent",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Tent (2 GP)"
+		},
+		"descricao": "A Tent sleeps up to two Small or Medium creatures."
+	},
+	{
+		"nome": "Tinderbox",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Tinderbox (5 SP)"
+		},
+		"descricao": "A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute."
+	},
+	{
+		"nome": "Torch",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Torch (1 CP)"
+		},
+		"descricao": "A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage."
+	},
+	{
+		"nome": "Vial",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Vial (1 GP)"
+		},
+		"descricao": "A Vial holds up to 4 ounces."
+	},
+	{
+		"nome": "Waterskin",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Waterskin (2 SP)"
+		},
+		"descricao": "A Waterskin holds up to 4 pints. If you don't drink sufficient water, you risk dehydration (see \"Rules Glossary\").\n\n## Mounts and Vehicles\n\nA mount can help you move more quickly through the wilderness, but its primary purpose is to carry gear that would otherwise slow you down. The Mounts and Other Animals table shows each animal's carrying capacity. See \"Monsters\" for the animals' stat blocks.\n\n### Mounts and Cargo\n\nAn animal pulling a carriage, cart, chariot, sled, or wagon can move weight up to five times its base carrying capacity, including the weight of the vehicle. If multiple animals pull the same vehicle, add their carrying capacities together.\n\n### Barding\n\nBarding is armor designed for a mount. Any type of armor on the Armor table in \"Equipment\" can be purchased as barding. The cost is four times the normal cost, and it weighs twice as much.\n\n### Saddles\n\nA saddle comes with a bit, a bridle, reins, and any other equipment needed to use the saddle. A Military Saddle gives Advantage on any ability check you make to remain mounted. An Exotic Saddle is required for riding an aquatic or a flying mount.\n\n**Mounts and Other Animals**\n\n \n \n \n Item \n Carrying Capacity \n Cost \n \n \n \n \n Camel \n 450 lb. \n 50 GP \n \n \n Elephant \n 1,320 lb. \n 200 GP \n \n \n Horse, Draft \n 540 lb. \n 50 GP \n \n \n Horse, Riding \n 480 lb. \n 75 GP \n \n \n Mastiff \n 195 lb. \n 25 GP \n \n \n Mule \n 420 lb. \n 8 GP \n \n \n Pony \n 225 lb. \n 30 GP \n \n \n Warhorse \n 540 lb. \n 400 GP \n \n \n \n\n**Tack, Harness, and Drawn Vehicles**\n\n \n \n \n Item \n Weight \n Cost \n \n \n \n \n Carriage \n 600 lb. \n 100 GP \n \n \n Cart \n 200 lb. \n 15 GP \n \n \n Chariot \n 100 lb. \n 250 GP \n \n \n Feed per day \n 10 lb. \n 5 CP \n \n \n Saddle \n \n \n \n \n Exotic \n 40 lb. \n 60 GP \n \n \n Military \n 30 lb. \n 20 GP \n \n \n Riding \n 25 lb. \n 10 GP \n \n \n Sled \n 300 lb. \n 20 GP \n \n \n Stabling per day \n — \n 5 SP \n \n \n Wagon \n 400 lb. \n 35 GP \n \n \n \n\n### Large Vehicles\n\nThe Airborne and Waterborne Vehicles table provides statistics for various types of large vehicles. The following notes apply."
+	},
+	{
+		"nome": "Speed",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Speed"
+		},
+		"descricao": "A ship sailing against a strong wind moves at half speed. In a dead calm (no wind), waterborne ships can't move under sail and must be rowed. Keelboats and Rowboats are used on lakes and rivers. If going downstream, add the speed of the current (typically 3 miles per hour) to the speed of the vehicle. These vehicles can't be rowed against any significant current, but they can be pulled upstream by draft animals on the shores. A Rowboat can be carried and weighs 100 pounds.\n\n \n \n \n Ship \n Speed \n Crew \n Passengers \n Cargo (Tons) \n AC \n HP \n Damage Threshold \n Cost \n \n \n \n \n Airship \n 8 mph \n 10 \n 20 \n 1 \n 13 \n 300 \n — \n 40,000 GP \n \n \n Galley \n 4 mph \n 80 \n — \n 150 \n 15 \n 500 \n 20 \n 30,000 GP \n \n \n Keelboat \n 1 mph \n 1 \n 6 \n 1/2 \n 15 \n 100 \n 10 \n 3,000 GP \n \n \n Longship \n 3 mph \n 40 \n 150 \n 10 \n 15 \n 300 \n 15 \n 10,000 GP \n \n \n Rowboat \n 1½ mph \n 1 \n 3 \n — \n 11 \n 50 \n — \n 50 GP \n \n \n Sailing Ship \n 2 mph \n 20 \n 20 \n 100 \n 15 \n 300 \n 15 \n 10,000 GP \n \n \n Warship \n 2½ mph \n 60 \n 60 \n 200 \n 15 \n 500 \n 20 \n 25,000 GP"
+	},
+	{
+		"nome": "Crew",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Crew"
+		},
+		"descricao": "A ship larger than a Keelboat or Rowboat needs a crew of skilled hirelings (see \"Hirelings\" later in \"Equipment\") to function. The minimum number of skilled hirelings needed to crew a ship depends on the type of ship, as shown in the table."
+	},
+	{
+		"nome": "Passengers",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Passengers"
+		},
+		"descricao": "The table lists the number of Small and Medium passengers the ship can accommodate using hammocks. A ship outfitted with private accommodations can carry one-fifth as many passengers. A passenger usually pays 5 SP per day for a hammock, but prices can vary from ship to ship. A small private cabin usually costs 2 GP per day."
+	},
+	{
+		"nome": "Damage Threshold",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Damage Threshold"
+		},
+		"descricao": "If a vehicle has a damage threshold (see \"Rules Glossary\"), it's noted in the table."
+	},
+	{
+		"nome": "Ship Repair",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ship Repair"
+		},
+		"descricao": "Repairs to a damaged ship can be made while the vessel is berthed. Repairing 1 Hit Point of damage requires 1 day and costs 20 GP for materials and labor. If the repairs are made in a location where supplies and skilled labor are abundant, such as a city shipyard, the repair time and cost are halved.\n\n## Lifestyle Expenses\n\nLifestyle expenses summarize the cost of living in a fantasy world. They cover lodging, food, equipment maintenance, and other necessities.\n\nAt the start of each week or month (GM's choice), choose a lifestyle below—Wretched, Squalid, Poor, Modest, Comfortable, Wealthy, or Aristocratic—and pay the price to sustain that lifestyle.\n\nLifestyles have no inherent consequences, but the GM might take them into account when determining risks or how others perceive your character.\n\n### Wretched (Free)\n\nYou survive via chance and charity. You're often exposed to natural dangers as a result of sleeping outside.\n\n### Squalid (1 SP per Day)\n\nYou spend the bare minimum for your necessities. You might be exposed to unhealthy conditions and opportunistic criminals.\n\n### Poor (2 SP per Day)\n\nYou spend frugally for your necessities.\n\n### Modest (1 GP per Day)\n\nYou support yourself at an average level.\n\n### Comfortable (2 GP per Day)\n\nYou spend modestly for your necessities and enjoy a few luxuries.\n\n### Wealthy (4 GP per Day)\n\nYou're accustomed to the finer things in life and might have servants.\n\n### Aristocratic (10 GP per Day)\n\nYou pay for the best and might have a staff that supports your lifestyle. Others notice your wealth and might encourage you to share it, either legally or otherwise.\n\n## Food, Drink, and Lodging\n\nThe Food, Drink, and Lodging table gives prices for food and a single night's lodging. Prices for daily lodging and meals are included in your lifestyle's expenses.\n\n**Food, Drink, and Lodging**\n\n \n \n \n Item \n Cost \n Item \n Cost \n \n \n Inn Stay per Day \n \n Meal \n \n \n \n \n \n Ale (mug) \n 4 CP \n Comfortable \n 8 SP \n \n \n Bread (loaf) \n 2 CP \n Wealthy \n 2 GP \n \n \n Cheese (wedge) \n 1 SP \n Aristocratic \n 4 GP \n \n \n Squalid \n 7 CP \n Squalid \n 1 CP \n \n \n Poor \n 1 SP \n Poor \n 2 CP \n \n \n Modest \n 5 SP \n Modest \n 1 SP \n \n \n Comfortable \n 2 SP \n Wine (bottle) \n \n \n \n Wealthy \n 3 SP \n Common \n 2 SP \n \n \n Aristocratic \n 6 SP \n Fine \n 10 GP \n \n \n \n\n## Hirelings\n\nSkilled hirelings include anyone hired to perform a service that involves a proficiency (including weapon, tool, or skill): a mercenary, an artisan, a scribe, or the like. The pay shown on the Hirelings table is a minimum; some expert hirelings require more pay. Untrained hirelings are hired for work that requires no particular proficiencies; they include laborers and porters.\n\n**Hirelings**\n\n \n \n \n Service \n Cost \n \n \n \n \n Skilled hireling \n 2 GP per day \n \n \n Untrained hireling \n 2 SP per day \n \n \n Messenger \n 2 CP per mile \n \n \n \n\n## Spellcasting\n\nMost settlements contain individuals who are willing to cast spells in exchange for payment. If a spell has expensive components, add the cost of those components to the cost listed in the Spellcasting Services table. The higher the level of a desired spell, the harder it is to find someone to cast it.\n\n**Spellcasting Services**\n\n \n \n \n Spell Level \n Availability \n Cost \n \n \n \n \n Cantrip \n Village, town, or city \n 30 GP \n \n \n 1 \n Village, town, or city \n 50 GP \n \n \n 2 \n Village, town, or city \n 200 GP \n \n \n 3 \n Town or city only \n 300 GP \n \n \n 4–5 \n Town or city only \n 2,000 GP \n \n \n 6–8 \n City only \n 20,000 GP \n \n \n 9 \n City only \n 100,000 GP \n \n \n \n\n## Magic Items\n\nAdventures hold the promise—but not a guarantee—of finding magic items. Hundreds of magic items are detailed in \"Magic Items\" later in this document. Here's what you need to know about using magic items.\n\n### Identifying a Magic Item\n\nSome magic items are indistinguishable from their nonmagical counterparts, while others are conspicuously magical. Handling a magic item is enough to give you a sense that it is extraordinary, but learning a magic item's properties isn't automatic.\n\nThe _Identify_ spell is the fastest way to reveal an item's properties. Alternatively, you can focus on one magic item during a Short Rest while being in physical contact with the item. At the end of the rest, you learn its properties and how to use them (but not any curse the item might bear).\n\nSometimes a magic item carries a clue to its properties. The command word to activate a ring might be etched inside the band, or a feathered design might hint that it's a _Ring of Feather Falling_.\n\nWearing or experimenting with an item can also offer hints about its properties. In the specific case of Potions, a little taste is enough to tell the taster what a potion does. Other items might require more experimentation. For example, if your character puts on a _Ring of Swimming_, the GM might say, \"Your movement feels strangely fluid.\" Perhaps you then dive into a river to see what happens. The GM would then say you swim unexpectedly well.\n\n### Attunement\n\nSome magic items require a creature to form a bond—called Attunement—with them before the creature can use an item's magical properties. Without becoming attuned to an item that requires Attunement, you gain only its nonmagical benefits unless its description states otherwise. For example, a magic Shield that requires Attunement provides the benefits of a normal Shield if you aren't attuned to it, but none of its magical properties."
+	},
+	{
+		"nome": "Attune during a Short Rest",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Attune during a Short Rest"
+		},
+		"descricao": "Attuning to an item requires you to spend a Short Rest focused on only that item while being in physical contact with it (this can't be the same Short Rest used to learn the item's properties). This focus can take the form of weapon practice (for a Weapon), meditation (for a Wand), or some other appropriate activity. If the Short Rest is interrupted, the Attunement attempt fails. Otherwise, at the end of the Short Rest, you're attuned to the magic item and can access its full magical capabilities."
+	},
+	{
+		"nome": "No More Than Three Items",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "No More Than Three Items"
+		},
+		"descricao": "You can be attuned to no more than three magic items at a time. Any attempt to attune to a fourth item fails; you must end your Attunement to an item first. Additionally, you can't attune to more than one copy of an item. For example, you can't attune to more than one _Ring of Protection_ at a time."
+	},
+	{
+		"nome": "Ending Attunement",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Ending Attunement"
+		},
+		"descricao": "Your Attunement to an item ends if you no longer satisfy the prerequisites for Attunement, if the item has been more than 100 feet away for at least 24 hours, if you die, or if another creature attunes to\nthe item. You can also voluntarily end Attunement by spending another Short Rest focused on the item unless the item is cursed.\n\n### Wearing and Wielding Items\n\nUsing a magic item's properties might mean wearing or wielding it. A magic item meant to be worn must be donned in the intended fashion: boots go on feet, gloves on hands, hats and helmets on a head, and rings on a finger. Magic armor must be donned, a Shield strapped to the arm, a cloak fastened about the shoulders. A weapon must be held.\n\nIn most cases, a magic item that's meant to be worn can fit a creature regardless of size or build. Magic garments are made to be easily adjustable, or they magically adjust themselves to the wearer."
+	},
+	{
+		"nome": "Multiple Items of the Same Kind",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Multiple Items of the Same Kind"
+		},
+		"descricao": "You can't wear more than one of certain magic items. You can't normally wear more than one pair of footwear, one pair of gloves or gauntlets, one pair of bracers, one suit of armor, one item of headwear, or one cloak. The GM might make exceptions."
+	},
+	{
+		"nome": "Paired Items",
+		"categoria": "Equipamento de Aventura",
+		"detalhes": {
+			"titulo_original": "Paired Items"
+		},
+		"descricao": "Items that come in pairs—such as boots, bracers, gauntlets, and gloves—impart their benefits only if both items of the pair are worn. For example, a character wearing a _Boot of Striding and Springing_ on one foot and a _Boot of Elvenkind_ on the other foot gains no benefit from either.\n\n## Crafting Nonmagical Items\n\nTo craft a nonmagical item, you need tools, raw materials, and time, each of which is detailed below. If you meet the requirements, you make the item, and you can use it or sell it at its normal price.\n\n### Tools\n\nThe \"Tools\" section of \"Equipment\" lists which tools are required to make certain items. The GM assigns required tools for items not listed there.\n\nYou must use the required tool to make an item and have proficiency with that tool. Anyone who helps you must also have proficiency with it.\n\n### Raw Materials\n\nTo make an item, you need raw materials worth half its purchase cost (round down). For example, you need 750 GP of raw materials to make Plate Armor, which sells for 1,500 GP. The GM determines whether appropriate raw materials are available.\n\n### Time\n\nTo determine how many days (working 8 hours a day) it takes to make an item, divide its purchase cost in GP by 10 (round a fraction up to a day). For example, you need 5 days to make a Heavy Crossbow, which sells for 50 GP.\n\nIf an item requires multiple days, the days needn't be consecutive.\n\nCharacters can combine their efforts to shorten the crafting time. Divide the time needed to create an item by the number of characters working on it. Normally, only one other character can assist you, but the GM might allow more assistants.\n\n## Brewing Potions of Healing\n\nA character who has proficiency with the Herbalism Kit can create a _Potion of Healing_. Doing so requires using that kit and 25 GP of raw material over the course of 1 day (8 hours of work).\n\n## Scribing Spell Scrolls\n\nA spellcaster can transfer a spell to a scroll and create a _Spell Scroll_, using the rules below.\n\n### Time and Cost\n\nScribing a scroll takes an amount of time and money based on the level of the spell, as shown in the Spell Scroll Costs table. For each day of inscription, you must work for 8 hours. If a scroll requires multiple days, those days needn't be consecutive.\n\n### Prerequisites for the Scribe\n\nTo scribe a scroll, you must have proficiency in the Arcana skill or with Calligrapher's Supplies and have the spell prepared on each day of the inscription. You must also have at hand any Material components required by the spell; if the spell consumes its Material components, they are consumed only when you complete the scroll. The scroll's spell uses your spell save DC and spell attack bonus.\n\n### Cantrips\n\nIf the scribed spell is a cantrip, the version on the scroll works as if the caster were your level.\n\n**Spell Scroll Costs**\n\n \n \n \n Spell Level \n Time \n Cost \n \n \n \n \n Cantrip \n 1 day \n 15 GP \n \n \n 1 \n 1 day \n 25 GP \n \n \n 2 \n 3 days \n 100 GP \n \n \n 3 \n 5 days \n 150 GP \n \n \n 4 \n 10 days \n 1,000 GP \n \n \n 5 \n 25 days \n 1,500 GP \n \n \n 6 \n 40 days \n 10,000 GP \n \n \n 7 \n 50 days \n 12,500 GP \n \n \n 8 \n 60 days \n 15,000 GP \n \n \n 9 \n 120 days \n 50,000 GP"
+	}
+]

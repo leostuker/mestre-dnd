@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Mestre de D&D 2024 solo com IA, regras SRD 5.2 e grid tático.">
+	<title>Mestre D&amp;D 2024 — Campanhas</title>
+	<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<header class="topo-site">
+		<h1>Mestre D&amp;D 2024</h1>
+		<div class="topo-acoes">
+			<span class="meta-texto">SRD 5.2 · Solo</span>
+		</div>
+	</header>
+
+	<main class="container-lobby">
+		<section class="card">
+			<h2>Suas Campanhas</h2>
+			<div id="lista-campanhas" class="lista-campanhas">
+				<p class="meta-texto">Carregando campanhas...</p>
+			</div>
+		</section>
+
+		<section class="card">
+			<h2>Nova Campanha</h2>
+			<form id="form-nova-campanha">
+				<div class="campo">
+					<label for="titulo">Título da Campanha</label>
+					<input id="titulo" name="titulo" type="text" required placeholder="Ex: Sombras sobre Phandalin">
+				</div>
+				<div class="campo">
+					<label for="estilo_mestre">Estilo do Mestre</label>
+					<select id="estilo_mestre" name="estilo_mestre">
+						<option value="Equilibrado">Equilibrado (Exploração, Interpretação e Combate)</option>
+						<option value="Sombrio e Letal">Sombrio e Letal</option>
+						<option value="Heróico e Épico">Heróico e Épico</option>
+						<option value="Investigação e Intriga">Investigação e Intriga</option>
+					</select>
+				</div>
+				<div class="campo">
+					<label for="premissa">Premissa Inicial</label>
+					<textarea id="premissa" name="premissa" rows="3" placeholder="Ex: Uma vila fronteiriça onde caravanas desaparecem na neblina..."></textarea>
+				</div>
+				<div class="campo">
+					<label for="notas_cenario">Notas de Cenário ou Aventura (Opcional)</label>
+					<textarea id="notas_cenario" name="notas_cenario" rows="4" placeholder="Cole aqui lore, facções, NPCs iniciais ou ganchos de aventura..."></textarea>
+				</div>
+				<button type="submit" id="btn-criar">Iniciar Sessão Zero</button>
+			</form>
+		</section>
+	</main>
+
+	<script src="/static/lobby.js"></script>
+</body>
+</html>

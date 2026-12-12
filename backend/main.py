@@ -1,0 +1,432 @@
+import asyncio
+from contextlib import asynccontextmanager
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
+from backend.combate import validar_movimento
+from backend.ferramentas import DEFINICOES_FERRAMENTAS, executar_ferramenta
+from backend.ia import criar_provedor_ia
+from backend.memoria import (
+	atualizar_resumo_se_necessario,
+	montar_contexto_turno,
+	montar_snapshot_estado,
+)
+from backend.regras import rolar_expressao
+from backend.srd import carregar_srd, consultar_srd
+
+try:
+	from dotenv import load_dotenv
+
+	load_dotenv()
+except ImportError:
+	pass
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+STATIC_DIR = FRONTEND_DIR / "static"
+
+
+class NovaCampanhaBody(BaseModel):
+	titulo: str
+	premissa: str = ""
+	notas_cenario: str = ""
+	estilo_mestre: str = "Equilibrado"
+
+
+class EditarPersonagemBody(BaseModel):
+	nome: str
+	especie: str
+	antecedente: str
+	classe: str
+	subclasse: str = ""
+	nivel: int = 1
+	forca: int = 10
+	destreza: int = 10
+	constituicao: int = 10
+	inteligencia: int = 10
+	sabedoria: int = 10
+	carisma: int = 10
+	pv_atual: int = 10
+	pv_maximo: int = 10
+	pv_temporario: int = 0
+	ca: int = 10
+	deslocamento_m: float = 9.0
+	inspiracao_heroica: bool = False
+	nivel_exaustao: int = 0
+	concentracao_magia: str = ""
+
+
+class AcaoJogadorBody(BaseModel):
+	texto: str
+
+
+class RolarLivreBody(BaseModel):
+	expressao: str
+	vantagem: str = "normal"
+	motivo: str = "Rolagem livre"
+
+
+class MoverGridBody(BaseModel):
+	x: int
+	y: int
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+	carregar_srd()
+	tentativas = 10
+	for i in range(tentativas):
+		try:
+			inicializar_banco()
+			break
+		except Exception:
+			if i < tentativas - 1:
+				await asyncio.sleep(3)
+	yield
+	fechar_db_pool()
+
+
+app = FastAPI(title="Mestre D&D 2024", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.middleware("http")
+async def adicionar_cabecalhos_seguranca(request: Request, call_next):
+	response = await call_next(request)
+	response.headers["X-Content-Type-Options"] = "nosniff"
+	response.headers["X-Frame-Options"] = "DENY"
+	response.headers["Content-Security-Policy"] = (
+		"default-src 'self'; "
+		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+		"font-src 'self' https://fonts.gstatic.com; "
+		"script-src 'self'; "
+		"img-src 'self' data:;"
+	)
+	return response
+
+
+@app.get("/health")
+def verificar_saude():
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute("SELECT 1 AS ok")
+			cur.fetchone()
+	return {"status": "ok"}
+
+
+@app.get("/")
+def pagina_lobby():
+	return FileResponse(str(FRONTEND_DIR / "index.html"))
+
+
+@app.get("/mesa/{id_campanha}")
+def pagina_mesa(id_campanha: int):
+	return FileResponse(str(FRONTEND_DIR / "mesa.html"))
+
+
+@app.get("/api/campanhas")
+def listar_campanhas():
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(
+				"""
+				SELECT c.id_campanha, c.titulo, c.premissa, c.estilo_mestre, c.modo_atual,
+					c.dia_atual, c.minutos_do_dia, c.atualizada_em,
+					p.nome AS nome_personagem, p.classe, p.nivel
+				FROM campanhas c
+				LEFT JOIN personagens p ON p.id_campanha = c.id_campanha
+				ORDER BY c.atualizada_em DESC
+				"""
+			)
+			return {"campanhas": [dict(r) for r in cur.fetchall()]}
+
+
+@app.post("/api/campanhas")
+def criar_campanha(body: NovaCampanhaBody):
+	titulo = body.titulo.strip()
+	if not titulo:
+		raise HTTPException(status_code=400, detail="O título da campanha é obrigatório.")
+
+	mensagem_inicial = (
+		f"Bem-vindo à Sessão Zero de **{titulo}** (D&D 2024).\n\n"
+		"Antes de começarmos a aventura, vamos montar o seu personagem juntos. "
+		"Me diga que tipo de herói você quer interpretar (conceito, espécie, classe, antecedente ou estilo de combate), "
+		"ou peça para eu sugerir uma ficha pronta para começarmos rápido!"
+	)
+
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(
+				"""
+				INSERT INTO campanhas (titulo, premissa, notas_cenario, estilo_mestre, modo_atual)
+				VALUES (%s, %s, %s, %s, 'sessao_zero')
+				RETURNING id_campanha
+				""",
+				(titulo, body.premissa.strip(), body.notas_cenario.strip(), body.estilo_mestre.strip()),
+			)
+			id_campanha = cur.fetchone()["id_campanha"]
+
+			cur.execute(
+				"INSERT INTO personagens (id_campanha) VALUES (%s)",
+				(id_campanha,),
+			)
+
+			cur.execute(
+				"INSERT INTO mensagens (id_campanha, papel, conteudo) VALUES (%s, 'mestre', %s)",
+				(id_campanha, mensagem_inicial),
+			)
+		conn.commit()
+
+	return {"id_campanha": id_campanha}
+
+
+@app.get("/api/campanhas/{id_campanha}")
+def obter_campanha(id_campanha: int):
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute("SELECT 1 FROM campanhas WHERE id_campanha = %s", (id_campanha,))
+			if not cur.fetchone():
+				raise HTTPException(status_code=404, detail="Campanha não encontrada.")
+			cur.execute(
+				"""
+				SELECT id_mensagem, papel, conteudo, rolagens, criada_em
+				FROM mensagens
+				WHERE id_campanha = %s
+				ORDER BY id_mensagem ASC
+				""",
+				(id_campanha,),
+			)
+			mensagens = [dict(r) for r in cur.fetchall()]
+		estado = montar_snapshot_estado(conn, id_campanha)
+	return {**estado, "mensagens": mensagens}
+
+
+@app.delete("/api/campanhas/{id_campanha}")
+def excluir_campanha(id_campanha: int):
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute("DELETE FROM campanhas WHERE id_campanha = %s RETURNING id_campanha", (id_campanha,))
+			removida = cur.fetchone()
+		conn.commit()
+	if not removida:
+		raise HTTPException(status_code=404, detail="Campanha não encontrada.")
+	return {"removida": True}
+
+
+@app.put("/api/campanhas/{id_campanha}/personagem")
+def editar_personagem_manual(id_campanha: int, body: EditarPersonagemBody):
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(
+				"""
+				UPDATE personagens
+				SET nome = %s, especie = %s, antecedente = %s, classe = %s, subclasse = %s,
+					nivel = %s, forca = %s, destreza = %s, constituicao = %s,
+					inteligencia = %s, sabedoria = %s, carisma = %s,
+					pv_atual = %s, pv_maximo = %s, pv_temporario = %s, ca = %s,
+					deslocamento_m = %s, inspiracao_heroica = %s, nivel_exaustao = %s,
+					concentracao_magia = %s
+				WHERE id_campanha = %s
+				RETURNING id_personagem
+				""",
+				(
+					body.nome.strip(),
+					body.especie.strip(),
+					body.antecedente.strip(),
+					body.classe.strip(),
+					body.subclasse.strip(),
+					max(1, min(20, body.nivel)),
+					body.forca,
+					body.destreza,
+					body.constituicao,
+					body.inteligencia,
+					body.sabedoria,
+					body.carisma,
+					max(0, body.pv_atual),
+					max(1, body.pv_maximo),
+					max(0, body.pv_temporario),
+					max(1, body.ca),
+					max(1.5, body.deslocamento_m),
+					body.inspiracao_heroica,
+					max(0, min(6, body.nivel_exaustao)),
+					body.concentracao_magia.strip(),
+					id_campanha,
+				),
+			)
+			atualizado = cur.fetchone()
+		conn.commit()
+	if not atualizado:
+		raise HTTPException(status_code=404, detail="Personagem não encontrado.")
+	with get_db_connection() as conn:
+		return montar_snapshot_estado(conn, id_campanha)
+
+
+@app.post("/api/campanhas/{id_campanha}/rolar")
+def rolar_dado_livre(id_campanha: int, body: RolarLivreBody):
+	try:
+		res = rolar_expressao(body.expressao, vantagem=body.vantagem)
+	except ValueError as erro:
+		raise HTTPException(status_code=400, detail=str(erro))
+
+	dados_txt = ", ".join(str(d["rolagens"]) if d["rolagens"] else d["termo"] for d in res["detalhes"])
+	badge = {
+		"titulo": body.motivo,
+		"detalhes": f"{res['expressao']} ({dados_txt}) = {res['total']}",
+		"sucesso": None,
+		"critico": False,
+	}
+	texto_msg = f"Rolagem manual ({body.motivo}): {badge['detalhes']}"
+
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(
+				"INSERT INTO mensagens (id_campanha, papel, conteudo, rolagens) VALUES (%s, 'sistema', %s, %s::jsonb)",
+				(id_campanha, texto_msg, json.dumps([badge], ensure_ascii=False)),
+			)
+		conn.commit()
+	return {"resultado": res, "badge": badge}
+
+
+@app.post("/api/campanhas/{id_campanha}/combate/mover")
+def mover_jogador_grid(id_campanha: int, body: MoverGridBody):
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(
+				"SELECT * FROM combates WHERE id_campanha = %s AND ativo = TRUE ORDER BY id_combate DESC LIMIT 1",
+				(id_campanha,),
+			)
+			combate = cur.fetchone()
+			if not combate or combate["modo"] != "combate_grid":
+				raise HTTPException(status_code=400, detail="Nenhum grid de combate ativo.")
+
+			cur.execute(
+				"SELECT * FROM combatentes WHERE id_combate = %s ORDER BY iniciativa DESC, id_combatente ASC",
+				(combate["id_combate"],),
+			)
+			combatentes = [dict(r) for r in cur.fetchall()]
+			jogador = next((c for c in combatentes if c["tipo"] == "jogador"), None)
+			if not jogador:
+				raise HTTPException(status_code=404, detail="Token do jogador não encontrado no combate.")
+
+			ocupados = [(c["pos_x"], c["pos_y"]) for c in combatentes if c["vivo"] and c["id_combatente"] != jogador["id_combatente"]]
+			validacao = validar_movimento(
+				jogador,
+				body.x,
+				body.y,
+				combate["largura_grid"],
+				combate["altura_grid"],
+				combate["obstaculos"],
+				ocupados,
+			)
+			if not validacao["valido"]:
+				raise HTTPException(status_code=400, detail=validacao["motivo"])
+
+			novo_usado = float(jogador["deslocamento_usado_m"]) + validacao["custo_m"]
+			cur.execute(
+				"UPDATE combatentes SET pos_x = %s, pos_y = %s, deslocamento_usado_m = %s WHERE id_combatente = %s",
+				(body.x, body.y, novo_usado, jogador["id_combatente"]),
+			)
+			cur.execute(
+				"INSERT INTO mensagens (id_campanha, papel, conteudo) VALUES (%s, 'sistema', %s)",
+				(
+					id_campanha,
+					f"{jogador['nome']} moveu-se no grid para ({body.x}, {body.y}) gastando {validacao['custo_m']:.1f}m.",
+				),
+			)
+		conn.commit()
+		estado = montar_snapshot_estado(conn, id_campanha)
+	return {"validacao": validacao, "estado": estado}
+
+
+@app.get("/api/srd")
+def buscar_srd(categoria: str = "magia", busca: str = ""):
+	if not busca.strip():
+		return {"resultados": []}
+	return {"resultados": consultar_srd(categoria, busca, limite=8)}
+
+
+def _formatar_sse(evento: str, dados: dict) -> str:
+	return f"event: {evento}\ndata: {json.dumps(dados, ensure_ascii=False)}\n\n"
+
+
+@app.post("/api/campanhas/{id_campanha}/acao")
+def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
+	texto_jogador = body.texto.strip()
+	if not texto_jogador:
+		raise HTTPException(status_code=400, detail="A ação não pode ser vazia.")
+
+	with get_db_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute("SELECT 1 FROM campanhas WHERE id_campanha = %s", (id_campanha,))
+			if not cur.fetchone():
+				raise HTTPException(status_code=404, detail="Campanha não encontrada.")
+			cur.execute(
+				"INSERT INTO mensagens (id_campanha, papel, conteudo) VALUES (%s, 'jogador', %s)",
+				(id_campanha, texto_jogador),
+			)
+		conn.commit()
+
+	def gerar_stream():
+		provedor = criar_provedor_ia()
+		texto_acumulado = []
+		rolagens_turno = []
+		estado_mudou = False
+
+		try:
+			with get_db_connection() as conn:
+				system_instruction, prompt_usuario = montar_contexto_turno(conn, id_campanha)
+
+				def executar_no_turno(nome_tool: str, args_tool: dict):
+					return executar_ferramenta(conn, id_campanha, nome_tool, args_tool)
+
+				for evento in provedor.executar_turno_stream(
+					system_instruction=system_instruction,
+					prompt_usuario=prompt_usuario,
+					ferramentas=DEFINICOES_FERRAMENTAS,
+					executor_ferramenta=executar_no_turno,
+				):
+					tipo = evento["tipo"]
+					if tipo == "texto":
+						texto_acumulado.append(evento["conteudo"])
+						yield _formatar_sse("texto", {"conteudo": evento["conteudo"]})
+					elif tipo == "ferramenta":
+						yield _formatar_sse("ferramenta", {"nome": evento["nome"]})
+					elif tipo == "rolagem":
+						rolagens_turno.append(evento["dados"])
+						yield _formatar_sse("rolagem", evento["dados"])
+					elif tipo == "estado":
+						estado_mudou = True
+
+				resposta_final = "".join(texto_acumulado).strip()
+				if resposta_final:
+					with conn.cursor() as cur:
+						cur.execute(
+							"""
+							INSERT INTO mensagens (id_campanha, papel, conteudo, rolagens)
+							VALUES (%s, 'mestre', %s, %s::jsonb)
+							""",
+							(id_campanha, resposta_final, json.dumps(rolagens_turno, ensure_ascii=False)),
+						)
+						cur.execute(
+							"UPDATE campanhas SET atualizada_em = CURRENT_TIMESTAMP WHERE id_campanha = %s",
+							(id_campanha,),
+						)
+					conn.commit()
+
+				if estado_mudou:
+					estado_novo = montar_snapshot_estado(conn, id_campanha)
+					yield _formatar_sse("estado", estado_novo)
+
+				atualizar_resumo_se_necessario(conn, id_campanha, provedor)
+
+			yield _formatar_sse("fim", {"ok": True})
+		except Exception as erro:
+			yield _formatar_sse("erro", {"mensagem": str(erro)})
+
+	return StreamingResponse(gerar_stream(), media_type="text/event-stream")

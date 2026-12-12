@@ -1,0 +1,600 @@
+const partesUrl = window.location.pathname.split("/").filter(Boolean);
+const ID_CAMPANHA = partesUrl[partesUrl.length - 1];
+
+let estadoAtual = null;
+let abaFichaAtiva = "pericias";
+let abaCodexAtiva = "missao";
+let gridRecolhido = false;
+let enviandoTurno = false;
+
+const chatEl = document.getElementById("chat-mensagens");
+const indicadorEl = document.getElementById("indicador-ferramenta");
+const campoAcao = document.getElementById("campo-acao");
+const btnEnviar = document.getElementById("btn-enviar");
+
+function formatarMod(mod) {
+	return mod >= 0 ? `+${mod}` : `${mod}`;
+}
+
+function criarBadgeRolagem(badge) {
+	const el = document.createElement("div");
+	let classeExtra = "";
+	if (badge.critico) {
+		classeExtra = " critico";
+	} else if (badge.sucesso === true) {
+		classeExtra = " sucesso";
+	} else if (badge.sucesso === false) {
+		classeExtra = " falha";
+	}
+	el.className = `badge-rolagem${classeExtra}`;
+	el.textContent = `${badge.titulo}: ${badge.detalhes}`;
+	return el;
+}
+
+function criarElementoMensagem(papel, conteudo, rolagens = []) {
+	const box = document.createElement("div");
+	box.className = `msg msg-${papel}`;
+
+	const autor = document.createElement("div");
+	autor.className = "msg-autor";
+	autor.textContent = papel === "jogador" ? "Você" : (papel === "mestre" ? "Mestre" : "Sistema");
+	box.appendChild(autor);
+
+	const rolagensBox = document.createElement("div");
+	rolagensBox.className = "rolagens-box";
+	if (!rolagens || rolagens.length === 0) {
+		rolagensBox.classList.add("oculto");
+	} else {
+		for (const r of rolagens) {
+			rolagensBox.appendChild(criarBadgeRolagem(r));
+		}
+	}
+	box.appendChild(rolagensBox);
+
+	const corpo = document.createElement("div");
+	corpo.className = "msg-corpo";
+	corpo.textContent = conteudo;
+	box.appendChild(corpo);
+
+	return { box, rolagensBox, corpo };
+}
+
+function rolarChatParaFim() {
+	chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function renderizarFicha() {
+	if (!estadoAtual) {
+		return;
+	}
+	const camp = estadoAtual.campanha;
+	const pers = estadoAtual.personagem;
+
+	document.getElementById("titulo-campanha").textContent = camp.titulo;
+	document.getElementById("badge-modo").textContent = camp.modo_atual.replace("_", " ").toUpperCase();
+	document.getElementById("pers-nome").textContent = pers.nome;
+	const sub = pers.classe !== "A definir" ? `${pers.especie} · ${pers.classe} Nv ${pers.nivel}` : "Em criação (Sessão Zero)";
+	document.getElementById("pers-subtitulo").textContent = sub;
+
+	const pctPv = Math.max(0, Math.min(100, Math.round((pers.pv_atual / Math.max(1, pers.pv_maximo)) * 100)));
+	const txtTemp = pers.pv_temporario > 0 ? ` (+${pers.pv_temporario})` : "";
+	document.getElementById("pers-pv-texto").textContent = `${pers.pv_atual} / ${pers.pv_maximo}${txtTemp}`;
+	document.getElementById("pers-pv-barra").style.width = `${pctPv}%`;
+
+	document.getElementById("pers-ca").textContent = pers.ca;
+	document.getElementById("pers-desloc").textContent = `${pers.deslocamento_m}m`;
+	document.getElementById("pers-prof").textContent = formatarMod(pers.bonus_proficiencia);
+
+	const tagsEl = document.getElementById("pers-tags");
+	tagsEl.innerHTML = "";
+	if (pers.inspiracao_heroica) {
+		const tag = document.createElement("span");
+		tag.className = "tag-inspiracao";
+		tag.textContent = "Inspiração Heroica";
+		tagsEl.appendChild(tag);
+	}
+	if (pers.nivel_exaustao > 0) {
+		const tag = document.createElement("span");
+		tag.className = "tag-condicao";
+		tag.textContent = `Exaustão ${pers.nivel_exaustao} (${pers.exaustao_detalhes.penalidade_d20} d20)`;
+		tagsEl.appendChild(tag);
+	}
+	if (pers.concentracao_magia) {
+		const tag = document.createElement("span");
+		tag.className = "tag-inspiracao";
+		tag.textContent = `Conc.: ${pers.concentracao_magia}`;
+		tagsEl.appendChild(tag);
+	}
+	for (const cond of pers.condicoes || []) {
+		const tag = document.createElement("span");
+		tag.className = "tag-condicao";
+		tag.textContent = cond;
+		tagsEl.appendChild(tag);
+	}
+
+	const atribEl = document.getElementById("pers-atributos");
+	atribEl.innerHTML = "";
+	const mapaAtribs = [
+		["FOR", "forca", "for"],
+		["DES", "destreza", "des"],
+		["CON", "constituicao", "con"],
+		["INT", "inteligencia", "int"],
+		["SAB", "sabedoria", "sab"],
+		["CAR", "carisma", "car"],
+	];
+	for (const [sigla, campo, chaveMod] of mapaAtribs) {
+		const box = document.createElement("div");
+		box.className = "caixa-atributo";
+		box.innerHTML = `<div class="sigla">${sigla}</div><div class="mod">${formatarMod(pers.modificadores[chaveMod])}</div><div class="bruto">${pers[campo]}</div>`;
+		atribEl.appendChild(box);
+	}
+
+	renderizarConteudoAbaFicha();
+}
+
+function renderizarConteudoAbaFicha() {
+	const container = document.getElementById("conteudo-aba-ficha");
+	const pers = estadoAtual.personagem;
+	container.innerHTML = "";
+
+	const ul = document.createElement("ul");
+	ul.className = "lista-simples";
+
+	if (abaFichaAtiva === "pericias") {
+		const profs = (pers.pericias && pers.pericias.proficientes) || [];
+		const specs = (pers.pericias && pers.pericias.especializacao) || [];
+		const salvs = pers.salvaguardas || [];
+		const itens = [
+			`Salvaguardas: ${salvs.length ? salvs.join(", ") : "Nenhuma"}`,
+			`Proficientes: ${profs.length ? profs.join(", ") : "Nenhuma"}`,
+			`Especialização: ${specs.length ? specs.join(", ") : "Nenhuma"}`,
+			`Dados de Vida: ${pers.dados_vida_disponiveis}/${pers.nivel} (${pers.dado_vida})`,
+			`Idiomas: ${(pers.idiomas || []).join(", ")}`,
+		];
+		for (const t of itens) {
+			const li = document.createElement("li");
+			li.textContent = t;
+			ul.appendChild(li);
+		}
+	} else if (abaFichaAtiva === "magias") {
+		if (pers.cd_magia > 0) {
+			const liCd = document.createElement("li");
+			liCd.textContent = `CD de Magia: ${pers.cd_magia} (${pers.atributo_conjuracao})`;
+			ul.appendChild(liCd);
+		}
+		const maximos = (pers.espacos_magia && pers.espacos_magia.maximos) || {};
+		const gastos = (pers.espacos_magia && pers.espacos_magia.gastos) || {};
+		for (const circ of Object.keys(maximos)) {
+			const liEsp = document.createElement("li");
+			const disp = Math.max(0, maximos[circ] - (gastos[circ] || 0));
+			liEsp.textContent = `Espaços ${circ}º círculo: ${disp}/${maximos[circ]}`;
+			ul.appendChild(liEsp);
+		}
+		for (const mag of pers.magias || []) {
+			const liMag = document.createElement("li");
+			liMag.textContent = `${mag.nome} (${mag.circulo === 0 ? "Truque" : `${mag.circulo}º`})${mag.concentracao ? " [C]" : ""}`;
+			ul.appendChild(liMag);
+		}
+		if (!ul.children.length) {
+			ul.innerHTML = "<li>Nenhuma magia registrada.</li>";
+		}
+	} else if (abaFichaAtiva === "recursos") {
+		for (const rec of pers.recursos_classe || []) {
+			const li = document.createElement("li");
+			li.textContent = `${rec.nome}: ${rec.atual}/${rec.maximo} (recarga: ${rec.recarga})`;
+			ul.appendChild(li);
+		}
+		for (const tr of pers.tracos || []) {
+			const li = document.createElement("li");
+			li.textContent = tr;
+			ul.appendChild(li);
+		}
+		if (!ul.children.length) {
+			ul.innerHTML = "<li>Nenhum recurso registrado.</li>";
+		}
+	} else if (abaFichaAtiva === "inventario") {
+		const m = pers.moedas || {};
+		const liMoedas = document.createElement("li");
+		liMoedas.textContent = `Moedas: ${m.pl || 0} PL · ${m.po || 0} PO · ${m.pp || 0} PP · ${m.pc || 0} PC`;
+		ul.appendChild(liMoedas);
+		for (const item of estadoAtual.inventario || []) {
+			const li = document.createElement("li");
+			li.textContent = `${item.nome} x${item.quantidade}${item.equipado ? " [Equipado]" : ""}`;
+			ul.appendChild(li);
+		}
+	} else if (abaFichaAtiva === "aliados") {
+		for (const ali of estadoAtual.aliados || []) {
+			const li = document.createElement("li");
+			li.textContent = `${ali.nome} (${ali.papel}) — PV ${ali.pv_atual}/${ali.pv_maximo} · CA ${ali.ca}`;
+			ul.appendChild(li);
+		}
+		if (!ul.children.length) {
+			ul.innerHTML = "<li>Nenhum aliado ativo.</li>";
+		}
+	}
+
+	container.appendChild(ul);
+}
+
+function renderizarPainelDireito() {
+	if (!estadoAtual) {
+		return;
+	}
+	const camp = estadoAtual.campanha;
+	document.getElementById("box-relogio").innerHTML = `<strong>Dia ${camp.dia_atual}</strong> · ${camp.hora_formatada}<br>Clima: ${camp.clima}`;
+
+	const boxCombate = document.getElementById("box-combate");
+	const listaInit = document.getElementById("lista-iniciativa");
+	const combate = estadoAtual.combate;
+	const combatentes = estadoAtual.combatentes || [];
+
+	if (combate && combate.ativo && combatentes.length) {
+		boxCombate.classList.remove("oculto");
+		listaInit.innerHTML = "";
+		const idxAtual = combate.indice_turno % combatentes.length;
+		combatentes.forEach((c, idx) => {
+			const item = document.createElement("div");
+			item.className = `combatente-item${idx === idxAtual ? " turno-ativo" : ""}`;
+			const statusVivo = c.vivo ? `PV ${c.pv_atual}/${c.pv_maximo} · CA ${c.ca}` : "Caído";
+			item.textContent = `[${c.iniciativa}] ${c.nome} — ${statusVivo}`;
+			listaInit.appendChild(item);
+		});
+	} else {
+		boxCombate.classList.add("oculto");
+	}
+
+	const codexEl = document.getElementById("conteudo-codex");
+	codexEl.innerHTML = "";
+	const ul = document.createElement("ul");
+	ul.className = "lista-simples";
+	const filtradas = (estadoAtual.entidades || []).filter((e) => e.tipo === abaCodexAtiva);
+	for (const ent of filtradas) {
+		const li = document.createElement("li");
+		li.textContent = `${ent.nome} (${ent.status}) — ${ent.descricao}`;
+		ul.appendChild(li);
+	}
+	if (!filtradas.length) {
+		ul.innerHTML = "<li>Nenhum registro nesta aba.</li>";
+	}
+	codexEl.appendChild(ul);
+}
+
+function renderizarGrid() {
+	const painelGrid = document.getElementById("painel-grid");
+	const tabuleiro = document.getElementById("tabuleiro-grid");
+	const combate = estadoAtual ? estadoAtual.combate : null;
+
+	if (!combate || !combate.ativo || combate.modo !== "combate_grid") {
+		painelGrid.classList.add("oculto");
+		return;
+	}
+
+	painelGrid.classList.remove("oculto");
+	if (gridRecolhido) {
+		tabuleiro.classList.add("oculto");
+		return;
+	}
+	tabuleiro.classList.remove("oculto");
+
+	const largura = combate.largura_grid || 12;
+	const altura = combate.altura_grid || 12;
+	tabuleiro.style.gridTemplateColumns = `repeat(${largura}, 1fr)`;
+	tabuleiro.innerHTML = "";
+
+	const combatentes = (estadoAtual.combatentes || []).filter((c) => c.vivo);
+	const jogador = combatentes.find((c) => c.tipo === "jogador");
+	const obstaculos = combate.obstaculos || [];
+	const mapaObs = new Map(obstaculos.map((o) => [`${o.x},${o.y}`, o.tipo]));
+	const mapaComb = new Map(combatentes.map((c) => [`${c.pos_x},${c.pos_y}`, c]));
+
+	const restanteM = jogador ? Number(jogador.deslocamento_m) - Number(jogador.deslocamento_usado_m) : 0;
+
+	for (let y = 0; y < altura; y++) {
+		for (let x = 0; x < largura; x++) {
+			const celula = document.createElement("div");
+			celula.className = "celula-grid";
+			const chave = `${x},${y}`;
+			const obs = mapaObs.get(chave);
+			if (obs) {
+				celula.classList.add(`obstaculo-${obs}`);
+			}
+
+			const ocupante = mapaComb.get(chave);
+			if (ocupante) {
+				const token = document.createElement("div");
+				token.className = `token-grid token-${ocupante.tipo}`;
+				token.textContent = ocupante.nome.slice(0, 2).toUpperCase();
+				token.title = `${ocupante.nome} (PV ${ocupante.pv_atual}/${ocupante.pv_maximo} · CA ${ocupante.ca})`;
+				celula.appendChild(token);
+			} else if (jogador && !["parede", "pilar", "agua_profunda"].includes(obs)) {
+				const dist = Math.max(Math.abs(x - jogador.pos_x), Math.abs(y - jogador.pos_y)) * 1.5;
+				const custo = obs === "dificil" ? dist * 2 : dist;
+				if (dist > 0 && custo <= restanteM + 0.01) {
+					celula.classList.add("alcancavel");
+					celula.title = `Mover para (${x}, ${y}) — ${custo.toFixed(1)}m`;
+					celula.addEventListener("click", () => moverNoGrid(x, y));
+				}
+			}
+
+			tabuleiro.appendChild(celula);
+		}
+	}
+}
+
+async function moverNoGrid(x, y) {
+	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/combate/mover`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ x, y }),
+	});
+	if (!resp.ok) {
+		const err = await resp.json();
+		alert(err.detail || "Movimento inválido.");
+		return;
+	}
+	const dados = await resp.json();
+	estadoAtual = dados.estado;
+	renderizarTudo();
+}
+
+function renderizarTudo() {
+	renderizarFicha();
+	renderizarPainelDireito();
+	renderizarGrid();
+}
+
+async function carregarCampanhaInicial() {
+	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}`);
+	if (!resp.ok) {
+		window.location.href = "/";
+		return;
+	}
+	const dados = await resp.json();
+	estadoAtual = dados;
+	chatEl.innerHTML = "";
+	for (const msg of dados.mensagens || []) {
+		const el = criarElementoMensagem(msg.papel, msg.conteudo, msg.rolagens || []);
+		chatEl.appendChild(el.box);
+	}
+	rolarChatParaFim();
+	renderizarTudo();
+}
+
+async function enviarAcao(texto) {
+	if (enviandoTurno || !texto.trim()) {
+		return;
+	}
+	enviandoTurno = true;
+	btnEnviar.disabled = true;
+	campoAcao.value = "";
+
+	const msgJog = criarElementoMensagem("jogador", texto.trim(), []);
+	chatEl.appendChild(msgJog.box);
+
+	const msgMestre = criarElementoMensagem("mestre", "", []);
+	chatEl.appendChild(msgMestre.box);
+	rolarChatParaFim();
+
+	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/acao`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ texto: texto.trim() }),
+	});
+
+	if (!resp.ok) {
+		msgMestre.corpo.textContent = "Erro ao enviar ação para o servidor.";
+		enviandoTurno = false;
+		btnEnviar.disabled = false;
+		return;
+	}
+
+	const leitor = resp.body.getReader();
+	const decodificador = new TextDecoder("utf-8");
+	let buffer = "";
+
+	while (true) {
+		const { done, value } = await leitor.read();
+		if (done) {
+			break;
+		}
+		buffer += decodificador.decode(value, { stream: true });
+		const blocos = buffer.split("\n\n");
+		buffer = blocos.pop();
+
+		for (const bloco of blocos) {
+			const linhas = bloco.split("\n");
+			let evento = "message";
+			let dadoStr = "";
+			for (const l of linhas) {
+				if (l.startsWith("event:")) {
+					evento = l.slice(6).trim();
+				} else if (l.startsWith("data:")) {
+					dadoStr += l.slice(5).trim();
+				}
+			}
+			if (!dadoStr) {
+				continue;
+			}
+			const payload = JSON.parse(dadoStr);
+			if (evento === "texto") {
+				indicadorEl.classList.add("oculto");
+				msgMestre.corpo.textContent += payload.conteudo;
+				rolarChatParaFim();
+			} else if (evento === "ferramenta") {
+				indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
+				indicadorEl.classList.remove("oculto");
+			} else if (evento === "rolagem") {
+				msgMestre.rolagensBox.classList.remove("oculto");
+				msgMestre.rolagensBox.appendChild(criarBadgeRolagem(payload));
+				rolarChatParaFim();
+			} else if (evento === "estado") {
+				estadoAtual = payload;
+				renderizarTudo();
+			} else if (evento === "erro") {
+				msgMestre.corpo.textContent += `\n[Erro: ${payload.mensagem}]`;
+			}
+		}
+	}
+
+	indicadorEl.classList.add("oculto");
+	enviandoTurno = false;
+	btnEnviar.disabled = false;
+	campoAcao.focus();
+}
+
+document.getElementById("form-acao").addEventListener("submit", (e) => {
+	e.preventDefault();
+	enviarAcao(campoAcao.value);
+});
+
+campoAcao.addEventListener("keydown", (e) => {
+	if (e.key === "Enter" && !e.shiftKey) {
+		e.preventDefault();
+		enviarAcao(campoAcao.value);
+	}
+});
+
+document.getElementById("abas-ficha").addEventListener("click", (e) => {
+	const btn = e.target.closest(".aba-btn");
+	if (!btn) {
+		return;
+	}
+	abaFichaAtiva = btn.dataset.aba;
+	for (const b of document.querySelectorAll("#abas-ficha .aba-btn")) {
+		b.classList.toggle("ativa", b === btn);
+	}
+	renderizarConteudoAbaFicha();
+});
+
+document.getElementById("abas-codex").addEventListener("click", (e) => {
+	const btn = e.target.closest(".aba-btn");
+	if (!btn) {
+		return;
+	}
+	abaCodexAtiva = btn.dataset.codex;
+	for (const b of document.querySelectorAll("#abas-codex .aba-btn")) {
+		b.classList.toggle("ativa", b === btn);
+	}
+	renderizarPainelDireito();
+});
+
+document.getElementById("btn-recolher-grid").addEventListener("click", () => {
+	gridRecolhido = !gridRecolhido;
+	document.getElementById("btn-recolher-grid").textContent = gridRecolhido ? "Expandir" : "Recolher";
+	renderizarGrid();
+});
+
+const modalEditar = document.getElementById("modal-editar-ficha");
+document.getElementById("btn-editar-ficha").addEventListener("click", () => {
+	const p = estadoAtual.personagem;
+	document.getElementById("ed-nome").value = p.nome;
+	document.getElementById("ed-especie").value = p.especie;
+	document.getElementById("ed-antecedente").value = p.antecedente;
+	document.getElementById("ed-classe").value = p.classe;
+	document.getElementById("ed-nivel").value = p.nivel;
+	document.getElementById("ed-ca").value = p.ca;
+	document.getElementById("ed-pv-atual").value = p.pv_atual;
+	document.getElementById("ed-pv-maximo").value = p.pv_maximo;
+	document.getElementById("ed-pv-temp").value = p.pv_temporario;
+	document.getElementById("ed-deslocamento").value = p.deslocamento_m;
+	document.getElementById("ed-for").value = p.forca;
+	document.getElementById("ed-des").value = p.destreza;
+	document.getElementById("ed-con").value = p.constituicao;
+	document.getElementById("ed-int").value = p.inteligencia;
+	document.getElementById("ed-sab").value = p.sabedoria;
+	document.getElementById("ed-car").value = p.carisma;
+	document.getElementById("ed-exaustao").value = p.nivel_exaustao;
+	document.getElementById("ed-concentracao").value = p.concentracao_magia || "";
+	document.getElementById("ed-inspiracao").checked = Boolean(p.inspiracao_heroica);
+	modalEditar.classList.remove("oculto");
+});
+
+document.getElementById("btn-fechar-editar").addEventListener("click", () => {
+	modalEditar.classList.add("oculto");
+});
+
+document.getElementById("form-editar-ficha").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	const payload = {
+		nome: document.getElementById("ed-nome").value,
+		especie: document.getElementById("ed-especie").value,
+		antecedente: document.getElementById("ed-antecedente").value,
+		classe: document.getElementById("ed-classe").value,
+		nivel: Number(document.getElementById("ed-nivel").value),
+		ca: Number(document.getElementById("ed-ca").value),
+		pv_atual: Number(document.getElementById("ed-pv-atual").value),
+		pv_maximo: Number(document.getElementById("ed-pv-maximo").value),
+		pv_temporario: Number(document.getElementById("ed-pv-temp").value),
+		deslocamento_m: Number(document.getElementById("ed-deslocamento").value),
+		forca: Number(document.getElementById("ed-for").value),
+		destreza: Number(document.getElementById("ed-des").value),
+		constituicao: Number(document.getElementById("ed-con").value),
+		inteligencia: Number(document.getElementById("ed-int").value),
+		sabedoria: Number(document.getElementById("ed-sab").value),
+		carisma: Number(document.getElementById("ed-car").value),
+		nivel_exaustao: Number(document.getElementById("ed-exaustao").value),
+		concentracao_magia: document.getElementById("ed-concentracao").value,
+		inspiracao_heroica: document.getElementById("ed-inspiracao").checked,
+	};
+	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/personagem`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(payload),
+	});
+	if (resp.ok) {
+		estadoAtual = await resp.json();
+		renderizarTudo();
+		modalEditar.classList.add("oculto");
+	}
+});
+
+const modalRolar = document.getElementById("modal-rolar");
+document.getElementById("btn-abrir-rolar").addEventListener("click", () => modalRolar.classList.remove("oculto"));
+document.getElementById("btn-fechar-rolar").addEventListener("click", () => modalRolar.classList.add("oculto"));
+
+document.getElementById("form-rolar").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	const payload = {
+		expressao: document.getElementById("rol-exp").value,
+		vantagem: document.getElementById("rol-vantagem").value,
+		motivo: document.getElementById("rol-motivo").value,
+	};
+	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/rolar`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(payload),
+	});
+	if (!resp.ok) {
+		alert("Expressão de dado inválida.");
+		return;
+	}
+	const dados = await resp.json();
+	const el = criarElementoMensagem("sistema", `Rolagem manual (${payload.motivo})`, [dados.badge]);
+	chatEl.appendChild(el.box);
+	rolarChatParaFim();
+	modalRolar.classList.add("oculto");
+});
+
+const modalSrd = document.getElementById("modal-srd");
+document.getElementById("btn-abrir-srd").addEventListener("click", () => modalSrd.classList.remove("oculto"));
+document.getElementById("btn-fechar-srd").addEventListener("click", () => modalSrd.classList.add("oculto"));
+
+document.getElementById("form-srd").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	const cat = document.getElementById("srd-categoria").value;
+	const busca = document.getElementById("srd-busca").value;
+	const resp = await fetch(`/api/srd?categoria=${encodeURIComponent(cat)}&busca=${encodeURIComponent(busca)}`);
+	const dados = await resp.json();
+	const box = document.getElementById("srd-resultados");
+	box.innerHTML = "";
+	for (const item of dados.resultados || []) {
+		const li = document.createElement("li");
+		li.innerHTML = `<strong>${item.nome}</strong><br><span class="meta-texto" style="white-space: pre-wrap;">${item.descricao}</span>`;
+		box.appendChild(li);
+	}
+	if (!dados.resultados || !dados.resultados.length) {
+		box.innerHTML = "<li>Nenhum resultado encontrado no SRD 5.2.</li>";
+	}
+});
+
+carregarCampanhaInicial();

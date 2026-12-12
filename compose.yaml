@@ -1,0 +1,35 @@
+services:
+	postgres:
+		image: postgres:16-alpine
+		restart: unless-stopped
+		environment:
+			POSTGRES_USER: ${DB_USER:-mestre_dnd}
+			POSTGRES_PASSWORD: ${DB_PASS:-troque_esta_senha}
+			POSTGRES_DB: ${DB_NAME:-mestre_dnd}
+		volumes:
+			- pgdata:/var/lib/postgresql/data
+		healthcheck:
+			test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mestre_dnd} -d ${DB_NAME:-mestre_dnd}"]
+			interval: 5s
+			timeout: 5s
+			retries: 10
+
+	mestre-dnd:
+		build: .
+		restart: unless-stopped
+		env_file:
+			- .env
+		depends_on:
+			postgres:
+				condition: service_healthy
+		ports:
+			- "${API_PORT:-8000}:8000"
+		healthcheck:
+			test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+			interval: 15s
+			timeout: 5s
+			retries: 5
+			start_period: 15s
+
+volumes:
+	pgdata:
