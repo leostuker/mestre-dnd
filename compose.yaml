@@ -17,8 +17,15 @@ services:
   mestre-dnd:
     build: .
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-mestre_dnd}
+      DB_PASS: ${DB_PASS:-troque_esta_senha}
+      DB_NAME: ${DB_NAME:-mestre_dnd}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      PROVEDOR_IA: ${PROVEDOR_IA:-gemini}
     depends_on:
       postgres:
         condition: service_healthy
