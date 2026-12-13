@@ -121,6 +121,10 @@ async def adicionar_cabecalhos_seguranca(request: Request, call_next):
 		"img-src 'self' data:; "
 		"media-src 'self' blob:;"
 	)
+	caminho = request.url.path
+	if caminho == "/" or caminho.startswith("/static/") or caminho.startswith("/mesa/"):
+		response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+		response.headers["Pragma"] = "no-cache"
 	return response
 
 

@@ -1,9 +1,8 @@
-import base64
-import json
 import os
 from typing import Callable, Iterator
 
 from google import genai
+from google.genai import types
 
 from backend.ia.base import ProvedorIA
 
@@ -21,6 +20,20 @@ def normalizar_mime_audio(mime_type: str) -> str:
 	return base
 
 
+def _converter_ferramentas(ferramentas: list[dict]) -> list[types.Tool]:
+	if not ferramentas:
+		return []
+	declaracoes = [
+		types.FunctionDeclaration(
+			name=f["name"],
+			description=f.get("description", ""),
+			parameters_json_schema=f.get("parameters"),
+		)
+		for f in ferramentas
+	]
+	return [types.Tool(function_declarations=declaracoes)]
+
+
 class ProvedorGemini(ProvedorIA):
 	def __init__(self, modelo: str | None = None, api_key: str | None = None):
 		self.modelo = modelo or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
@@ -28,32 +41,27 @@ class ProvedorGemini(ProvedorIA):
 		self.client = genai.Client(api_key=chave) if chave else genai.Client()
 
 	def gerar_texto_simples(self, prompt: str) -> str:
-		interacao = self.client.interactions.create(
+		resposta = self.client.models.generate_content(
 			model=self.modelo,
-			input=prompt,
+			contents=prompt,
 		)
-		return interacao.output_text or ""
+		return (resposta.text or "").strip()
 
 	def transcrever_audio(self, audio_bytes: bytes, mime_type: str) -> str:
-		audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
-		interacao = self.client.interactions.create(
+		resposta = self.client.models.generate_content(
 			model=self.modelo,
-			input=[
-				{
-					"type": "text",
-					"text": (
-						"Transcreva fielmente em Português Brasileiro o áudio a seguir de um jogador de D&D. "
-						"Retorne apenas o texto falado, sem aspas, sem explicações e sem formatação extra."
-					),
-				},
-				{
-					"type": "audio",
-					"data": audio_b64,
-					"mime_type": normalizar_mime_audio(mime_type),
-				},
+			contents=[
+				(
+					"Transcreva fielmente em Português Brasileiro o áudio a seguir de um jogador de D&D. "
+					"Retorne apenas o texto falado, sem aspas, sem explicações e sem formatação extra."
+				),
+				types.Part.from_bytes(
+					data=audio_bytes,
+					mime_type=normalizar_mime_audio(mime_type),
+				),
 			],
 		)
-		return (interacao.output_text or "").strip()
+		return (resposta.text or "").strip()
 
 	def executar_turno_stream(
 		self,
@@ -62,108 +70,53 @@ class ProvedorGemini(ProvedorIA):
 		ferramentas: list[dict],
 		executor_ferramenta: Callable[[str, dict], tuple[dict, list]],
 	) -> Iterator[dict]:
-		entrada_atual = prompt_usuario
-		interacao_anterior_id = None
-		max_rodadas_ferramentas = 10
+		tools_gemini = _converter_ferramentas(ferramentas)
+		config = types.GenerateContentConfig(
+			system_instruction=system_instruction,
+			tools=tools_gemini or None,
+		)
+		conteudos = [
+			types.Content(
+				role="user",
+				parts=[types.Part.from_text(text=prompt_usuario)],
+			)
+		]
 
-		for _ in range(max_rodadas_ferramentas):
-			kwargs = {
-				"model": self.modelo,
-				"input": entrada_atual,
-				"system_instruction": system_instruction,
-				"tools": ferramentas,
-				"stream": True,
-			}
-			if interacao_anterior_id:
-				kwargs["previous_interaction_id"] = interacao_anterior_id
+		for _ in range(10):
+			partes_modelo = []
+			chamadas = []
+			stream = self.client.models.generate_content_stream(
+				model=self.modelo,
+				contents=conteudos,
+				config=config,
+			)
+			for chunk in stream:
+				for cand in chunk.candidates or []:
+					conteudo_cand = getattr(cand, "content", None)
+					for parte in (getattr(conteudo_cand, "parts", None) or []):
+						partes_modelo.append(parte)
+						if getattr(parte, "thought", False):
+							continue
+						if getattr(parte, "text", None):
+							yield {"tipo": "texto", "conteudo": parte.text}
+						elif getattr(parte, "function_call", None):
+							fc = parte.function_call
+							chamadas.append(fc)
+							yield {"tipo": "ferramenta", "nome": fc.name}
 
-			chamadas_por_indice = {}
-			interacao_id_atual = None
-			interacao_final = None
-
-			stream = self.client.interactions.create(**kwargs)
-			for evento in stream:
-				tipo_ev = getattr(evento, "event_type", None)
-
-				if tipo_ev == "interaction.created":
-					interacao = getattr(evento, "interaction", None)
-					if interacao and getattr(interacao, "id", None):
-						interacao_id_atual = interacao.id
-
-				elif tipo_ev == "step.start":
-					passo = getattr(evento, "step", None)
-					idx = getattr(evento, "index", 0)
-					if passo and getattr(passo, "type", None) == "function_call":
-						chamadas_por_indice[idx] = {
-							"id": getattr(passo, "id", "") or "",
-							"name": getattr(passo, "name", "") or "",
-							"args_buffer": "",
-							"arguments": getattr(passo, "arguments", None),
-						}
-						yield {"tipo": "ferramenta", "nome": chamadas_por_indice[idx]["name"]}
-
-				elif tipo_ev == "step.delta":
-					delta = getattr(evento, "delta", None)
-					idx = getattr(evento, "index", 0)
-					if not delta:
-						continue
-					tipo_delta = getattr(delta, "type", None)
-					if tipo_delta == "text":
-						texto = getattr(delta, "text", "") or ""
-						if texto:
-							yield {"tipo": "texto", "conteudo": texto}
-					elif tipo_delta == "arguments_delta" and idx in chamadas_por_indice:
-						pedaco = getattr(delta, "arguments", "") or ""
-						chamadas_por_indice[idx]["args_buffer"] += pedaco
-
-				elif tipo_ev == "interaction.completed":
-					interacao_final = getattr(evento, "interaction", None)
-					if interacao_final and getattr(interacao_final, "id", None):
-						interacao_id_atual = interacao_final.id
-
-			chamadas_prontas = self._extrair_chamadas(chamadas_por_indice, interacao_final)
-			if not chamadas_prontas:
+			if not chamadas:
 				return
 
-			resultados_steps = []
-			for chamada in chamadas_prontas:
-				resultado, eventos_ui = executor_ferramenta(chamada["name"], chamada["arguments"])
+			conteudos.append(types.Content(role="model", parts=partes_modelo))
+			partes_resposta = []
+			for fc in chamadas:
+				resultado, eventos_ui = executor_ferramenta(fc.name, dict(fc.args or {}))
 				for ev_ui in eventos_ui:
 					yield ev_ui
-				resultados_steps.append(
-					{
-						"type": "function_result",
-						"call_id": chamada["id"],
-						"name": chamada["name"],
-						"result": [{"type": "text", "text": json.dumps(resultado, ensure_ascii=False)}],
-					}
-				)
-
-			interacao_anterior_id = interacao_id_atual
-			entrada_atual = resultados_steps
-
-	def _extrair_chamadas(self, chamadas_por_indice: dict, interacao_final) -> list[dict]:
-		passos_finais = getattr(interacao_final, "steps", None) if interacao_final else None
-		if passos_finais:
-			lista = []
-			for passo in passos_finais:
-				if getattr(passo, "type", None) == "function_call":
-					lista.append(
-						{
-							"id": getattr(passo, "id", ""),
-							"name": getattr(passo, "name", ""),
-							"arguments": getattr(passo, "arguments", {}) or {},
-						}
+				partes_resposta.append(
+					types.Part.from_function_response(
+						name=fc.name,
+						response={"result": resultado},
 					)
-			if lista:
-				return lista
-
-		chamadas = []
-		for idx in sorted(chamadas_por_indice.keys()):
-			item = chamadas_por_indice[idx]
-			args = item["arguments"]
-			if not isinstance(args, dict):
-				buf = item["args_buffer"].strip()
-				args = json.loads(buf) if buf else {}
-			chamadas.append({"id": item["id"], "name": item["name"], "arguments": args})
-		return chamadas
+				)
+			conteudos.append(types.Content(role="user", parts=partes_resposta))

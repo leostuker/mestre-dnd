@@ -4,7 +4,8 @@ from fastapi.testclient import TestClient
 
 from backend import main as app_main
 from backend.audio import limpar_texto_para_narracao
-from backend.ia.gemini import normalizar_mime_audio
+from backend.ferramentas import DEFINICOES_FERRAMENTAS
+from backend.ia.gemini import _converter_ferramentas, normalizar_mime_audio
 from backend.memoria import montar_system_instruction
 
 
@@ -144,3 +145,19 @@ def test_endpoint_narrar_e_csp(monkeypatch):
 	assert resp.headers["content-type"].startswith("audio/mpeg")
 	assert resp.content == b"ID3-mp3-falso"
 	assert "media-src 'self' blob:" in resp.headers.get("Content-Security-Policy", "")
+
+
+def test_sem_cache_em_assets_e_paginas():
+	cliente = TestClient(app_main.app)
+	for caminho in ("/", "/static/lobby.js"):
+		resp = cliente.get(caminho)
+		assert resp.status_code == 200
+		cache_ctrl = resp.headers.get("Cache-Control", "")
+		assert "no-cache" in cache_ctrl
+		assert "no-store" in cache_ctrl
+
+
+def test_converter_ferramentas_gemini():
+	tools = _converter_ferramentas(DEFINICOES_FERRAMENTAS)
+	assert len(tools) == 1
+	assert len(tools[0].function_declarations) == 23
