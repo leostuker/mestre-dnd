@@ -438,7 +438,66 @@ input:focus, select:focus, textarea:focus {
 	padding: 0.85rem 1rem;
 	border-radius: 6px;
 	max-width: 92%;
+}
+
+.msg-jogador .msg-corpo,
+.msg-sistema .msg-corpo {
 	white-space: pre-wrap;
+}
+
+.msg-mestre .msg-corpo p {
+	margin: 0 0 0.6rem 0;
+}
+
+.msg-mestre .msg-corpo p:last-child {
+	margin-bottom: 0;
+}
+
+.msg-mestre .msg-corpo h3,
+.msg-mestre .msg-corpo h4 {
+	margin: 0.65rem 0 0.35rem 0;
+	color: #FFD700;
+	font-size: 1rem;
+}
+
+.msg-mestre .msg-corpo h3:first-child,
+.msg-mestre .msg-corpo h4:first-child {
+	margin-top: 0;
+}
+
+.msg-mestre .msg-corpo ul,
+.msg-mestre .msg-corpo ol {
+	margin: 0.35rem 0 0.6rem 0;
+	padding-left: 1.35rem;
+}
+
+.msg-mestre .msg-corpo li {
+	margin-bottom: 0.25rem;
+}
+
+.msg-mestre .msg-corpo blockquote {
+	margin: 0.5rem 0;
+	padding: 0.35rem 0.75rem;
+	border-left: 2px solid #FFD700;
+	background-color: #191919;
+	color: #cccccc;
+}
+
+.msg-mestre .msg-corpo code {
+	background-color: #141414;
+	padding: 0.1rem 0.35rem;
+	border-radius: 3px;
+	font-size: 0.88em;
+}
+
+.msg-mestre .msg-corpo hr {
+	border: none;
+	border-top: 1px solid #383838;
+	margin: 0.75rem 0;
+}
+
+.msg-mestre .msg-corpo strong {
+	color: #f3e4a2;
 }
 
 .msg-jogador {

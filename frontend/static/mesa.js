@@ -101,6 +101,125 @@ async function reproduzirNarracao(texto, botaoEl, cacheAudio) {
 	}
 }
 
+function escaparHtml(texto) {
+	return String(texto || "")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
+function formatarInlineMarkdown(textoEscapado) {
+	return textoEscapado
+		.replace(/`([^`]+)`/g, "<code>$1</code>")
+		.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>")
+		.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+		.replace(/__([^_]+)__/g, "<strong>$1</strong>")
+		.replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+		.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>")
+		.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+}
+
+function renderizarMarkdownSeguro(texto) {
+	const linhas = escaparHtml(texto).replace(/\r\n/g, "\n").split("\n");
+	const saida = [];
+	let paragrafo = [];
+	let listaTipo = null;
+	let listaItens = [];
+	let citacao = [];
+
+	function fecharParagrafo() {
+		if (paragrafo.length) {
+			saida.push(`<p>${paragrafo.map(formatarInlineMarkdown).join("<br>")}</p>`);
+			paragrafo = [];
+		}
+	}
+
+	function fecharLista() {
+		if (listaTipo) {
+			const itensHtml = listaItens.map((item) => `<li>${formatarInlineMarkdown(item)}</li>`).join("");
+			saida.push(`<${listaTipo}>${itensHtml}</${listaTipo}>`);
+			listaTipo = null;
+			listaItens = [];
+		}
+	}
+
+	function fecharCitacao() {
+		if (citacao.length) {
+			saida.push(`<blockquote>${citacao.map(formatarInlineMarkdown).join("<br>")}</blockquote>`);
+			citacao = [];
+		}
+	}
+
+	for (const linha of linhas) {
+		const limpa = linha.trim();
+		if (!limpa) {
+			fecharParagrafo();
+			fecharLista();
+			fecharCitacao();
+			continue;
+		}
+
+		const mTitulo = limpa.match(/^(#{1,4})\s+(.+)$/);
+		if (mTitulo) {
+			fecharParagrafo();
+			fecharLista();
+			fecharCitacao();
+			const tag = mTitulo[1].length >= 4 ? "h4" : "h3";
+			saida.push(`<${tag}>${formatarInlineMarkdown(mTitulo[2])}</${tag}>`);
+			continue;
+		}
+
+		if (/^(-{3,}|\*{3,})$/.test(limpa)) {
+			fecharParagrafo();
+			fecharLista();
+			fecharCitacao();
+			saida.push("<hr>");
+			continue;
+		}
+
+		const mCitacao = limpa.match(/^&gt;\s?(.*)$/);
+		if (mCitacao) {
+			fecharParagrafo();
+			fecharLista();
+			citacao.push(mCitacao[1]);
+			continue;
+		}
+		fecharCitacao();
+
+		const mUl = limpa.match(/^[-*]\s+(.+)$/);
+		if (mUl) {
+			fecharParagrafo();
+			if (listaTipo && listaTipo !== "ul") {
+				fecharLista();
+			}
+			listaTipo = "ul";
+			listaItens.push(mUl[1]);
+			continue;
+		}
+
+		const mOl = limpa.match(/^\d+\.\s+(.+)$/);
+		if (mOl) {
+			fecharParagrafo();
+			if (listaTipo && listaTipo !== "ol") {
+				fecharLista();
+			}
+			listaTipo = "ol";
+			listaItens.push(mOl[1]);
+			continue;
+		}
+
+		fecharLista();
+		paragrafo.push(linha);
+	}
+
+	fecharParagrafo();
+	fecharLista();
+	fecharCitacao();
+	return saida.join("");
+}
+
 function formatarMod(mod) {
 	return mod >= 0 ? `+${mod}` : `${mod}`;
 }
@@ -156,16 +275,35 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 
 	const corpo = document.createElement("div");
 	corpo.className = "msg-corpo";
-	corpo.textContent = conteudo;
+	let textoBruto = conteudo || "";
+
+	function atualizarConteudo(novoTexto) {
+		textoBruto = novoTexto || "";
+		if (papel === "mestre") {
+			corpo.innerHTML = renderizarMarkdownSeguro(textoBruto);
+		} else {
+			corpo.textContent = textoBruto;
+		}
+	}
+
+	atualizarConteudo(textoBruto);
 	box.appendChild(corpo);
 
 	if (btnOuvir) {
 		btnOuvir.addEventListener("click", () => {
-			reproduzirNarracao(corpo.textContent, btnOuvir, cacheAudio);
+			reproduzirNarracao(textoBruto, btnOuvir, cacheAudio);
 		});
 	}
 
-	return { box, rolagensBox, corpo, btnOuvir, cacheAudio };
+	return {
+		box,
+		rolagensBox,
+		corpo,
+		btnOuvir,
+		cacheAudio,
+		atualizarConteudo,
+		obterTexto: () => textoBruto,
+	};
 }
 
 function rolarChatParaFim() {
@@ -491,7 +629,7 @@ async function enviarAcao(texto) {
 	});
 
 	if (!resp.ok) {
-		msgMestre.corpo.textContent = "Erro ao enviar ação para o servidor.";
+		msgMestre.atualizarConteudo("Erro ao enviar ação para o servidor.");
 		enviandoTurno = false;
 		btnEnviar.disabled = false;
 		return;
@@ -500,6 +638,7 @@ async function enviarAcao(texto) {
 	const leitor = resp.body.getReader();
 	const decodificador = new TextDecoder("utf-8");
 	let buffer = "";
+	let textoMestre = "";
 
 	while (true) {
 		const { done, value } = await leitor.read();
@@ -527,7 +666,8 @@ async function enviarAcao(texto) {
 			const payload = JSON.parse(dadoStr);
 			if (evento === "texto") {
 				indicadorEl.classList.add("oculto");
-				msgMestre.corpo.textContent += payload.conteudo;
+				textoMestre += payload.conteudo;
+				msgMestre.atualizarConteudo(textoMestre);
 				rolarChatParaFim();
 			} else if (evento === "ferramenta") {
 				indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
@@ -540,7 +680,8 @@ async function enviarAcao(texto) {
 				estadoAtual = payload;
 				renderizarTudo();
 			} else if (evento === "erro") {
-				msgMestre.corpo.textContent += `\n[Erro: ${payload.mensagem}]`;
+				textoMestre += `\n[Erro: ${payload.mensagem}]`;
+				msgMestre.atualizarConteudo(textoMestre);
 			}
 		}
 	}
@@ -549,8 +690,8 @@ async function enviarAcao(texto) {
 	enviandoTurno = false;
 	btnEnviar.disabled = false;
 	campoAcao.focus();
-	if (narracaoAuto && msgMestre.corpo.textContent.trim()) {
-		reproduzirNarracao(msgMestre.corpo.textContent, msgMestre.btnOuvir, msgMestre.cacheAudio);
+	if (narracaoAuto && textoMestre.trim()) {
+		reproduzirNarracao(textoMestre, msgMestre.btnOuvir, msgMestre.cacheAudio);
 	}
 }
 
