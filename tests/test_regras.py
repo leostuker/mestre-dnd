@@ -59,6 +59,31 @@ def test_rolar_expressao_basica_e_critico():
 		rolar_expressao("invalido")
 
 
+def test_rolar_expressao_modificadores_keep_drop():
+	res_kh = rolar_expressao("4d6kh3")
+	det_kh = res_kh["detalhes"][0]
+	assert len(det_kh["rolagens"]) == 4
+	assert len(det_kh["mantidos"]) == 3
+	assert det_kh["mantidos"] == sorted(det_kh["rolagens"])[-3:]
+	assert res_kh["total"] == sum(det_kh["mantidos"])
+	assert 3 <= res_kh["total"] <= 18
+
+	res_dl = rolar_expressao("4d6dl1+2")
+	det_dl = res_dl["detalhes"][0]
+	assert len(det_dl["rolagens"]) == 4
+	assert len(det_dl["mantidos"]) == 3
+	assert det_dl["mantidos"] == sorted(det_dl["rolagens"])[1:]
+	assert res_dl["total"] == sum(det_dl["mantidos"]) + 2
+
+	res_kl = rolar_expressao("2d20kl1")
+	det_kl = res_kl["detalhes"][0]
+	assert det_kl["mantidos"] == [min(det_kl["rolagens"])]
+	assert res_kl["total"] == min(det_kl["rolagens"])
+
+	with pytest.raises(ValueError):
+		rolar_expressao("4d6kh5")
+
+
 def test_teste_contra_morte():
 	assert resolver_teste_morte(0, 0, 20)["pv_recuperado"] == 1
 	assert resolver_teste_morte(1, 1, 1)["falhas"] == 3

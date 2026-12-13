@@ -765,7 +765,10 @@ def _exec_subir_nivel(cur, id_campanha: int, args: dict, eventos_ui: list) -> di
 
 def _exec_rolar_dado(cur, id_campanha: int, args: dict, eventos_ui: list) -> dict:
 	vantagem = args.get("vantagem", "normal")
-	res = rolar_expressao(args["expressao"], vantagem=vantagem)
+	try:
+		res = rolar_expressao(args["expressao"], vantagem=vantagem)
+	except ValueError as erro:
+		return {"erro": str(erro)}
 	dados_txt = ", ".join(str(d["rolagens"]) if d["rolagens"] else d["termo"] for d in res["detalhes"])
 	_registrar_badge_rolagem(
 		eventos_ui,
