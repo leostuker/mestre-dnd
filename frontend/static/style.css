@@ -760,6 +760,15 @@ input:focus, select:focus, textarea:focus {
 	color: #FFD700;
 }
 
+.btn-player-icone {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.7rem;
+	height: 1.5rem;
+	padding: 0;
+}
+
 .player-audio-progresso {
 	flex: 1;
 	min-width: 80px;

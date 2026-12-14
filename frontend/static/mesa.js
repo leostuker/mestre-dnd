@@ -45,6 +45,15 @@ function pararAudioAtual() {
 	btnPararAudio.classList.add("oculto");
 }
 
+const VELOCIDADES_AUDIO = [1, 1.25, 1.5, 2, 0.75];
+const ICONE_PLAY = '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="2,1 11,6 2,11"/></svg>';
+const ICONE_PAUSE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>';
+
+function obterVelocidadeSalva() {
+	const salva = Number(localStorage.getItem("mestre_dnd_velocidade_audio"));
+	return VELOCIDADES_AUDIO.includes(salva) ? salva : 1;
+}
+
 function criarPlayerAudioMensagem(obterTexto) {
 	const rodape = document.createElement("div");
 	rodape.className = "msg-audio-rodape";
@@ -60,14 +69,23 @@ function criarPlayerAudioMensagem(obterTexto) {
 
 	const btnPlayPause = document.createElement("button");
 	btnPlayPause.type = "button";
-	btnPlayPause.className = "btn-player-ctrl";
-	btnPlayPause.textContent = "Play";
+	btnPlayPause.className = "btn-player-ctrl btn-player-icone";
+	btnPlayPause.innerHTML = ICONE_PLAY;
+	btnPlayPause.title = "Reproduzir";
+	btnPlayPause.setAttribute("aria-label", "Reproduzir");
 
 	const btnVoltar = document.createElement("button");
 	btnVoltar.type = "button";
 	btnVoltar.className = "btn-player-ctrl";
 	btnVoltar.textContent = "-5s";
 	btnVoltar.title = "Voltar 5 segundos";
+
+	const btnVelocidade = document.createElement("button");
+	btnVelocidade.type = "button";
+	btnVelocidade.className = "btn-player-ctrl";
+	let velocidadeAtual = obterVelocidadeSalva();
+	btnVelocidade.textContent = `${velocidadeAtual}x`;
+	btnVelocidade.title = "Velocidade de reprodução";
 
 	const progresso = document.createElement("input");
 	progresso.type = "range";
@@ -83,12 +101,20 @@ function criarPlayerAudioMensagem(obterTexto) {
 
 	playerBox.appendChild(btnPlayPause);
 	playerBox.appendChild(btnVoltar);
+	playerBox.appendChild(btnVelocidade);
 	playerBox.appendChild(progresso);
 	playerBox.appendChild(tempoEl);
 	rodape.appendChild(playerBox);
 
 	const cacheAudio = { texto: "", url: null };
 	let playerLocal = null;
+
+	function definirEstadoPlay(tocando) {
+		btnPlayPause.innerHTML = tocando ? ICONE_PAUSE : ICONE_PLAY;
+		const rotulo = tocando ? "Pausar" : "Reproduzir";
+		btnPlayPause.title = rotulo;
+		btnPlayPause.setAttribute("aria-label", rotulo);
+	}
 
 	function atualizarTempoUI() {
 		if (!playerLocal) {
@@ -137,6 +163,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 				playerLocal.pause();
 			}
 			playerLocal = new Audio(cacheAudio.url);
+			playerLocal.playbackRate = velocidadeAtual;
 
 			playerLocal.addEventListener("loadedmetadata", atualizarTempoUI);
 			playerLocal.addEventListener("timeupdate", atualizarTempoUI);
@@ -145,17 +172,17 @@ function criarPlayerAudioMensagem(obterTexto) {
 					audioAtual.pause();
 				}
 				audioAtual = playerLocal;
-				btnPlayPause.textContent = "Pausar";
+				definirEstadoPlay(true);
 				btnPararAudio.classList.remove("oculto");
 			});
 			playerLocal.addEventListener("pause", () => {
-				btnPlayPause.textContent = "Play";
+				definirEstadoPlay(false);
 				if (audioAtual === playerLocal) {
 					btnPararAudio.classList.add("oculto");
 				}
 			});
 			playerLocal.addEventListener("ended", () => {
-				btnPlayPause.textContent = "Play";
+				definirEstadoPlay(false);
 				playerLocal.currentTime = 0;
 				atualizarTempoUI();
 				if (audioAtual === playerLocal) {
@@ -164,7 +191,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 				}
 			});
 			playerLocal.addEventListener("error", () => {
-				btnPlayPause.textContent = "Play";
+				definirEstadoPlay(false);
 				if (audioAtual === playerLocal) {
 					audioAtual = null;
 					btnPararAudio.classList.add("oculto");
@@ -204,6 +231,16 @@ function criarPlayerAudioMensagem(obterTexto) {
 		}
 		playerLocal.currentTime = Math.max(0, playerLocal.currentTime - 5);
 		atualizarTempoUI();
+	});
+
+	btnVelocidade.addEventListener("click", () => {
+		const indice = VELOCIDADES_AUDIO.indexOf(velocidadeAtual);
+		velocidadeAtual = VELOCIDADES_AUDIO[(indice + 1) % VELOCIDADES_AUDIO.length];
+		btnVelocidade.textContent = `${velocidadeAtual}x`;
+		localStorage.setItem("mestre_dnd_velocidade_audio", String(velocidadeAtual));
+		if (playerLocal) {
+			playerLocal.playbackRate = velocidadeAtual;
+		}
 	});
 
 	progresso.addEventListener("input", () => {
