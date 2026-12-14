@@ -1,4 +1,7 @@
 from contextlib import contextmanager
+from datetime import datetime
+from decimal import Decimal
+import json
 
 from fastapi.testclient import TestClient
 
@@ -161,3 +164,16 @@ def test_converter_ferramentas_gemini():
 	tools = _converter_ferramentas(DEFINICOES_FERRAMENTAS)
 	assert len(tools) == 1
 	assert len(tools[0].function_declarations) == 23
+
+
+def test_formatar_sse_serializa_datetime_e_decimal():
+	payload = {
+		"campanha": {"atualizada_em": datetime(2026, 12, 14, 17, 46, 0)},
+		"personagem": {"deslocamento_m": Decimal("9.0")},
+	}
+	sse = app_main._formatar_sse("estado", payload)
+	assert sse.startswith("event: estado\ndata: ")
+	assert sse.endswith("\n\n")
+	dados = json.loads(sse.split("data: ", 1)[1])
+	assert dados["campanha"]["atualizada_em"] == "2026-12-14T17:46:00"
+	assert dados["personagem"]["deslocamento_m"] == 9.0

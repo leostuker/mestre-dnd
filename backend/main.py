@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -462,7 +463,8 @@ def buscar_srd(categoria: str = "magia", busca: str = ""):
 
 
 def _formatar_sse(evento: str, dados: dict) -> str:
-	return f"event: {evento}\ndata: {json.dumps(dados, ensure_ascii=False)}\n\n"
+	dados_serializaveis = jsonable_encoder(dados)
+	return f"event: {evento}\ndata: {json.dumps(dados_serializaveis, ensure_ascii=False)}\n\n"
 
 
 @app.post("/api/campanhas/{id_campanha}/acao")
