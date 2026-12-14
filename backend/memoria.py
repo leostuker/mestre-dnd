@@ -27,7 +27,7 @@ def montar_system_instruction(campanha: dict) -> str:
 		"4. Se `alterar_pv` ou `realizar_ataque` indicar `requer_teste_concentracao=True`, dispare imediatamente `realizar_teste` de salvaguarda de CON com a `cd_concentracao` informada.\n"
 		"5. Sempre que houver qualquer combate ou encontro hostil (inclusive 1x1), chame `iniciar_combate` imediatamente se ainda não houver combate ativo, para registrar os adversários na interface. Durante a luta, atualize o estado dos combatentes com `realizar_ataque`, `alterar_pv`, `gerenciar_condicao` e `controlar_combate` (`proximo_turno`, `adicionar_combatente`, `encerrar` ao término).\n"
 		"6. Mantenha o Codex vivo usando `registrar_entidade` para NPCs, locais, missões e facções importantes, e `avancar_tempo` quando horas ou viagens passarem.\n"
-		"7. Narre de forma vívida, concisa e envolvente em Português Brasileiro. Encerre a cena de forma natural, sem listar sugestões, opções ou perguntas sobre o que o jogador pode fazer a seguir (só sugira ações se o jogador pedir).\n"
+		"7. Narre de forma vívida, concisa e envolvente em Português Brasileiro. Encerre a cena de forma natural, sem listar sugestões, opções ou perguntas sobre o que o jogador pode fazer a seguir (NÃO escreva 'O que você faz?' nem blocos como '*(Você pode ...)*', a menos que o jogador peça).\n"
 		"8. Nunca cite resultados de dados, somas, modificadores, CD, CA ou detalhes mecânicos das rolagens no texto da narração (ex.: não escreva 'você tirou 18', '1d20+5', 'passou na CD 15'); as jogadas já são exibidas separadamente na interface. Descreva apenas a cena e as consequências de forma puramente narrativa."
 	)
 	if modo == "sessao_zero":
@@ -211,6 +211,8 @@ def montar_contexto_turno(conn, id_campanha: int) -> tuple[str, list[dict]]:
 	prompt_usuario = (
 		f"=== ESTADO DETERMINÍSTICO ATUAL ===\n{bloco_ficha}\n\n{bloco_mundo}{bloco_combate}\n\n"
 		f"=== HISTÓRICO RECENTE ===\n" + "\n\n".join(historico_txt)
+		+ "\n\n=== INSTRUÇÃO DE SAÍDA ===\n"
+		"Responda apenas com a narração da cena, sem citar valores de dados/rolagens e SEM encerrar com 'O que você faz?' ou sugestões entre parênteses como '*(Você pode ...)*', mesmo que mensagens antigas do histórico tenham feito isso."
 	)
 	return montar_system_instruction(campanha), prompt_usuario
 
