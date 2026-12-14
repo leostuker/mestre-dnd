@@ -8,7 +8,6 @@ let gridRecolhido = false;
 let enviandoTurno = false;
 let narracaoAuto = localStorage.getItem("mestre_dnd_narrar_auto") === "true";
 let audioAtual = null;
-let botaoAudioAtual = null;
 let gravadorMidia = null;
 let streamMicrofone = null;
 let chunksAudio = [];
@@ -27,39 +26,98 @@ function atualizarBotaoNarracao() {
 	btnToggleNarracao.classList.toggle("btn-toggle-ativo", narracaoAuto);
 }
 
+function formatarTempoAudio(segundos) {
+	if (!Number.isFinite(segundos) || segundos < 0) {
+		return "0:00";
+	}
+	const total = Math.floor(segundos);
+	const min = Math.floor(total / 60);
+	const seg = total % 60;
+	return `${min}:${seg < 10 ? "0" : ""}${seg}`;
+}
+
 function pararAudioAtual() {
 	if (audioAtual) {
 		audioAtual.pause();
 		audioAtual.currentTime = 0;
 		audioAtual = null;
 	}
-	if (botaoAudioAtual) {
-		botaoAudioAtual.textContent = "Ouvir";
-		botaoAudioAtual.disabled = false;
-		botaoAudioAtual = null;
-	}
 	btnPararAudio.classList.add("oculto");
 }
 
-async function reproduzirNarracao(texto, botaoEl, cacheAudio) {
-	const textoLimpo = (texto || "").trim();
-	if (!textoLimpo) {
-		return;
-	}
-	if (audioAtual && botaoAudioAtual === botaoEl) {
-		pararAudioAtual();
-		return;
+function criarPlayerAudioMensagem(obterTexto) {
+	const rodape = document.createElement("div");
+	rodape.className = "msg-audio-rodape";
+
+	const btnOuvir = document.createElement("button");
+	btnOuvir.type = "button";
+	btnOuvir.className = "btn-ouvir";
+	btnOuvir.textContent = "Ouvir";
+	rodape.appendChild(btnOuvir);
+
+	const playerBox = document.createElement("div");
+	playerBox.className = "player-audio oculto";
+
+	const btnPlayPause = document.createElement("button");
+	btnPlayPause.type = "button";
+	btnPlayPause.className = "btn-player-ctrl";
+	btnPlayPause.textContent = "Play";
+
+	const btnVoltar = document.createElement("button");
+	btnVoltar.type = "button";
+	btnVoltar.className = "btn-player-ctrl";
+	btnVoltar.textContent = "-5s";
+	btnVoltar.title = "Voltar 5 segundos";
+
+	const progresso = document.createElement("input");
+	progresso.type = "range";
+	progresso.className = "player-audio-progresso";
+	progresso.min = "0";
+	progresso.max = "100";
+	progresso.value = "0";
+	progresso.step = "0.1";
+
+	const tempoEl = document.createElement("span");
+	tempoEl.className = "player-audio-tempo";
+	tempoEl.textContent = "0:00 / 0:00";
+
+	playerBox.appendChild(btnPlayPause);
+	playerBox.appendChild(btnVoltar);
+	playerBox.appendChild(progresso);
+	playerBox.appendChild(tempoEl);
+	rodape.appendChild(playerBox);
+
+	const cacheAudio = { texto: "", url: null };
+	let playerLocal = null;
+
+	function atualizarTempoUI() {
+		if (!playerLocal) {
+			return;
+		}
+		const duracao = Number.isFinite(playerLocal.duration) ? playerLocal.duration : 0;
+		const atual = Number.isFinite(playerLocal.currentTime) ? playerLocal.currentTime : 0;
+		progresso.value = duracao > 0 ? String((atual / duracao) * 100) : "0";
+		tempoEl.textContent = `${formatarTempoAudio(atual)} / ${formatarTempoAudio(duracao)}`;
 	}
 
-	pararAudioAtual();
-	botaoAudioAtual = botaoEl;
-	if (botaoEl) {
-		botaoEl.textContent = "Gerando...";
-		botaoEl.disabled = true;
-	}
+	async function iniciar() {
+		const textoLimpo = (obterTexto() || "").trim();
+		if (!textoLimpo) {
+			return;
+		}
+		if (playerLocal && cacheAudio.texto === textoLimpo) {
+			if (audioAtual && audioAtual !== playerLocal) {
+				audioAtual.pause();
+			}
+			audioAtual = playerLocal;
+			await playerLocal.play();
+			return;
+		}
 
-	try {
-		if (!cacheAudio.url || cacheAudio.texto !== textoLimpo) {
+		btnOuvir.textContent = "Gerando...";
+		btnOuvir.disabled = true;
+
+		try {
 			const resp = await fetch("/api/audio/narrar", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -74,31 +132,89 @@ async function reproduzirNarracao(texto, botaoEl, cacheAudio) {
 			}
 			cacheAudio.url = URL.createObjectURL(blob);
 			cacheAudio.texto = textoLimpo;
-		}
 
-		const player = new Audio(cacheAudio.url);
-		audioAtual = player;
-		if (botaoEl) {
-			botaoEl.textContent = "Ouvindo...";
-			botaoEl.disabled = false;
-		}
-		btnPararAudio.classList.remove("oculto");
-
-		player.addEventListener("ended", () => {
-			if (audioAtual === player) {
-				pararAudioAtual();
+			if (playerLocal) {
+				playerLocal.pause();
 			}
-		});
-		player.addEventListener("error", () => {
-			if (audioAtual === player) {
-				pararAudioAtual();
-			}
-		});
+			playerLocal = new Audio(cacheAudio.url);
 
-		await player.play();
-	} catch (erro) {
-		pararAudioAtual();
+			playerLocal.addEventListener("loadedmetadata", atualizarTempoUI);
+			playerLocal.addEventListener("timeupdate", atualizarTempoUI);
+			playerLocal.addEventListener("play", () => {
+				if (audioAtual && audioAtual !== playerLocal) {
+					audioAtual.pause();
+				}
+				audioAtual = playerLocal;
+				btnPlayPause.textContent = "Pausar";
+				btnPararAudio.classList.remove("oculto");
+			});
+			playerLocal.addEventListener("pause", () => {
+				btnPlayPause.textContent = "Play";
+				if (audioAtual === playerLocal) {
+					btnPararAudio.classList.add("oculto");
+				}
+			});
+			playerLocal.addEventListener("ended", () => {
+				btnPlayPause.textContent = "Play";
+				playerLocal.currentTime = 0;
+				atualizarTempoUI();
+				if (audioAtual === playerLocal) {
+					audioAtual = null;
+					btnPararAudio.classList.add("oculto");
+				}
+			});
+			playerLocal.addEventListener("error", () => {
+				btnPlayPause.textContent = "Play";
+				if (audioAtual === playerLocal) {
+					audioAtual = null;
+					btnPararAudio.classList.add("oculto");
+				}
+			});
+
+			btnOuvir.classList.add("oculto");
+			playerBox.classList.remove("oculto");
+			await playerLocal.play();
+		} catch (erro) {
+			btnOuvir.textContent = "Ouvir";
+			btnOuvir.disabled = false;
+		}
 	}
+
+	btnOuvir.addEventListener("click", iniciar);
+
+	btnPlayPause.addEventListener("click", async () => {
+		if (!playerLocal) {
+			await iniciar();
+			return;
+		}
+		if (playerLocal.paused) {
+			if (audioAtual && audioAtual !== playerLocal) {
+				audioAtual.pause();
+			}
+			audioAtual = playerLocal;
+			await playerLocal.play();
+		} else {
+			playerLocal.pause();
+		}
+	});
+
+	btnVoltar.addEventListener("click", () => {
+		if (!playerLocal) {
+			return;
+		}
+		playerLocal.currentTime = Math.max(0, playerLocal.currentTime - 5);
+		atualizarTempoUI();
+	});
+
+	progresso.addEventListener("input", () => {
+		if (!playerLocal || !Number.isFinite(playerLocal.duration) || playerLocal.duration <= 0) {
+			return;
+		}
+		playerLocal.currentTime = (Number(progresso.value) / 100) * playerLocal.duration;
+		atualizarTempoUI();
+	});
+
+	return { rodape, iniciar };
 }
 
 function escaparHtml(texto) {
@@ -250,16 +366,6 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 	autor.className = "msg-autor";
 	autor.textContent = papel === "jogador" ? "Você" : (papel === "mestre" ? "Mestre" : "Sistema");
 	topo.appendChild(autor);
-
-	const cacheAudio = { texto: "", url: null };
-	let btnOuvir = null;
-	if (papel === "mestre") {
-		btnOuvir = document.createElement("button");
-		btnOuvir.type = "button";
-		btnOuvir.className = "btn-ouvir";
-		btnOuvir.textContent = "Ouvir";
-		topo.appendChild(btnOuvir);
-	}
 	box.appendChild(topo);
 
 	const rolagensBox = document.createElement("div");
@@ -289,18 +395,17 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 	atualizarConteudo(textoBruto);
 	box.appendChild(corpo);
 
-	if (btnOuvir) {
-		btnOuvir.addEventListener("click", () => {
-			reproduzirNarracao(textoBruto, btnOuvir, cacheAudio);
-		});
+	let controleAudio = null;
+	if (papel === "mestre") {
+		controleAudio = criarPlayerAudioMensagem(() => textoBruto);
+		box.appendChild(controleAudio.rodape);
 	}
 
 	return {
 		box,
 		rolagensBox,
 		corpo,
-		btnOuvir,
-		cacheAudio,
+		iniciarAudio: controleAudio ? controleAudio.iniciar : null,
 		atualizarConteudo,
 		obterTexto: () => textoBruto,
 	};
@@ -690,8 +795,8 @@ async function enviarAcao(texto) {
 	enviandoTurno = false;
 	btnEnviar.disabled = false;
 	campoAcao.focus();
-	if (narracaoAuto && textoMestre.trim()) {
-		reproduzirNarracao(textoMestre, msgMestre.btnOuvir, msgMestre.cacheAudio);
+	if (narracaoAuto && textoMestre.trim() && msgMestre.iniciarAudio) {
+		msgMestre.iniciarAudio();
 	}
 }
 
