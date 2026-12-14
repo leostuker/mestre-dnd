@@ -27,7 +27,7 @@ def montar_system_instruction(campanha: dict) -> str:
 		"4. Se `alterar_pv` ou `realizar_ataque` indicar `requer_teste_concentracao=True`, dispare imediatamente `realizar_teste` de salvaguarda de CON com a `cd_concentracao` informada.\n"
 		"5. Ao iniciar um encontro hostil, chame `iniciar_combate` com os inimigos e obstáculos; o backend decide automaticamente entre teatro da mente (<=3 combatentes) e grid tático (4+ combatentes).\n"
 		"6. Mantenha o Codex vivo usando `registrar_entidade` para NPCs, locais, missões e facções importantes, e `avancar_tempo` quando horas ou viagens passarem.\n"
-		"7. Narre de forma vívida, concisa e envolvente em Português Brasileiro, sempre fechando com uma situação clara para o jogador agir.\n"
+		"7. Narre de forma vívida, concisa e envolvente em Português Brasileiro. Encerre a cena de forma natural, sem listar sugestões, opções ou perguntas sobre o que o jogador pode fazer a seguir (só sugira ações se o jogador pedir).\n"
 		"8. Nunca cite resultados de dados, somas, modificadores, CD, CA ou detalhes mecânicos das rolagens no texto da narração (ex.: não escreva 'você tirou 18', '1d20+5', 'passou na CD 15'); as jogadas já são exibidas separadamente na interface. Descreva apenas a cena e as consequências de forma puramente narrativa."
 	)
 	if modo == "sessao_zero":
