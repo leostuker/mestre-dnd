@@ -88,6 +88,7 @@ def test_system_instruction_sessao_zero_pendente():
 		{"titulo": "Valdris", "estilo_mestre": "Equilibrado", "modo_atual": "sessao_zero", "campanha_pendente": False}
 	)
 	assert "PERSONAGEM PRIMEIRO" not in inst_normal
+	assert "Nunca cite resultados de dados" in inst_normal
 
 
 def test_endpoint_criar_campanha_personagem_primeiro(monkeypatch):
