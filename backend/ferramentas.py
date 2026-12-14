@@ -1416,9 +1416,10 @@ def _exec_iniciar_combate(cur, id_campanha: int, args: dict, eventos_ui: list) -
 			}
 		)
 
+	iniciativas_inimigos = [rolar_d20()["natural"] + int(ini.get("bonus_iniciativa", 0)) for ini in inimigos]
+	media_iniciativa_inimigos = round(sum(iniciativas_inimigos) / len(iniciativas_inimigos)) if iniciativas_inimigos else 0
+
 	for idx, ini in enumerate(inimigos):
-		bonus_init = int(ini.get("bonus_iniciativa", 0))
-		init_ini = rolar_d20()["natural"] + bonus_init
 		pos_x = int(ini.get("x", max(0, largura - 2)))
 		pos_y = int(ini.get("y", max(0, min(altura - 1, (altura // 2) + idx - len(inimigos) // 2))))
 		pv_max_ini = int(ini["pv_maximo"])
@@ -1427,7 +1428,7 @@ def _exec_iniciar_combate(cur, id_campanha: int, args: dict, eventos_ui: list) -
 				"tipo": "inimigo",
 				"ref_id": None,
 				"nome": ini["nome"],
-				"iniciativa": init_ini,
+				"iniciativa": media_iniciativa_inimigos,
 				"pv_atual": pv_max_ini,
 				"pv_maximo": pv_max_ini,
 				"ca": int(ini["ca"]),
