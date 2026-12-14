@@ -26,7 +26,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
       PROVEDOR_IA: ${PROVEDOR_IA:-gemini}
-      TTS_GPU_URL: ${TTS_GPU_URL:-http://192.168.0.115:18765/gerar-bytes}
+      TTS_GPU_URL: ${TTS_GPU_URL:-http://192.168.0.115:18766/gerar-bytes}
       TTS_GPU_VOZ: ${TTS_GPU_VOZ:-Ige Behringer}
       TTS_GPU_VELOCIDADE: ${TTS_GPU_VELOCIDADE:-1.5}
     depends_on:

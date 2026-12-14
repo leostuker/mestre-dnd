@@ -2,6 +2,8 @@ import asyncio
 import json
 import os
 import re
+import socket
+import urllib.parse
 import urllib.request
 
 import edge_tts
@@ -25,6 +27,11 @@ def limpar_texto_para_narracao(texto: str) -> str:
 
 
 def _requisitar_gpu_wav(texto: str, url: str) -> bytes:
+	parsed = urllib.parse.urlparse(url)
+	porta = parsed.port or (443 if parsed.scheme == "https" else 80)
+	with socket.create_connection((parsed.hostname, porta), timeout=2):
+		pass
+
 	carga = json.dumps({
 		"texto": texto,
 		"voz": TTS_GPU_VOZ,
