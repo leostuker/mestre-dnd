@@ -139,15 +139,40 @@ def test_endpoint_transcrever_audio(monkeypatch):
 
 def test_endpoint_narrar_e_csp(monkeypatch):
 	async def fake_sintetizar(texto: str):
-		return b"ID3-mp3-falso"
+		return b"RIFF-wav-falso", "audio/wav"
 
-	monkeypatch.setattr(app_main, "sintetizar_narracao_mp3", fake_sintetizar)
+	monkeypatch.setattr(app_main, "sintetizar_narracao", fake_sintetizar)
 	cliente = TestClient(app_main.app)
 	resp = cliente.post("/api/audio/narrar", json={"texto": "**O dragão** ruge na caverna!"})
 	assert resp.status_code == 200
-	assert resp.headers["content-type"].startswith("audio/mpeg")
-	assert resp.content == b"ID3-mp3-falso"
+	assert resp.headers["content-type"].startswith("audio/wav")
+	assert resp.content == b"RIFF-wav-falso"
 	assert "media-src 'self' blob:" in resp.headers.get("Content-Security-Policy", "")
+
+
+def test_sintetizar_narracao_gpu_e_fallback(monkeypatch):
+	import asyncio
+	from backend import audio as mod_audio
+
+	monkeypatch.setenv("TTS_GPU_URL", "http://192.168.0.115:18765/gerar-bytes")
+	monkeypatch.setattr(mod_audio, "_requisitar_gpu_wav", lambda texto, url: b"RIFF-gpu")
+
+	dados_gpu, mime_gpu = asyncio.run(mod_audio.sintetizar_narracao("**Olá** aventureiro!"))
+	assert dados_gpu == b"RIFF-gpu"
+	assert mime_gpu == "audio/wav"
+
+	def falhar_gpu(texto, url):
+		raise ConnectionError("PC desligado")
+
+	async def fake_mp3(texto, voz=None, velocidade=None):
+		return b"ID3-fallback"
+
+	monkeypatch.setattr(mod_audio, "_requisitar_gpu_wav", falhar_gpu)
+	monkeypatch.setattr(mod_audio, "sintetizar_narracao_mp3", fake_mp3)
+
+	dados_fb, mime_fb = asyncio.run(mod_audio.sintetizar_narracao("Olá aventureiro!"))
+	assert dados_fb == b"ID3-fallback"
+	assert mime_fb == "audio/mpeg"
 
 
 def test_sem_cache_em_assets_e_paginas():

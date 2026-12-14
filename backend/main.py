@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from backend.audio import sintetizar_narracao_mp3
+from backend.audio import sintetizar_narracao
 from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
 from backend.combate import validar_movimento
 from backend.ferramentas import DEFINICOES_FERRAMENTAS, executar_ferramenta
@@ -288,13 +288,13 @@ async def narrar_texto_mestre(body: NarrarTextoBody):
 		raise HTTPException(status_code=400, detail="Texto muito longo para narração (máximo 8000 caracteres).")
 
 	try:
-		mp3_bytes = await sintetizar_narracao_mp3(texto)
+		audio_bytes, media_type = await sintetizar_narracao(texto)
 	except ValueError as erro:
 		raise HTTPException(status_code=400, detail=str(erro))
 	except Exception as erro:
 		raise HTTPException(status_code=502, detail=f"Erro ao gerar áudio da narração: {erro}")
 
-	return Response(content=mp3_bytes, media_type="audio/mpeg")
+	return Response(content=audio_bytes, media_type=media_type)
 
 
 @app.get("/api/campanhas/{id_campanha}")
