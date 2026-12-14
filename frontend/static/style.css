@@ -628,6 +628,15 @@ input:focus, select:focus, textarea:focus {
 	background-color: #2b2718;
 }
 
+.combatente-item.inimigo:not(.turno-ativo) {
+	border-left-color: #b84a4a;
+}
+
+.combatente-item.combatente-morto {
+	opacity: 0.55;
+	text-decoration: line-through;
+}
+
 .modal-fundo {
 	position: fixed;
 	inset: 0;

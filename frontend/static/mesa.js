@@ -613,19 +613,54 @@ function renderizarPainelDireito() {
 	document.getElementById("box-relogio").innerHTML = `<strong>Dia ${camp.dia_atual}</strong> · ${camp.hora_formatada}<br>Clima: ${camp.clima}`;
 
 	const boxCombate = document.getElementById("box-combate");
+	const tituloCombate = document.getElementById("titulo-combate");
 	const listaInit = document.getElementById("lista-iniciativa");
 	const combate = estadoAtual.combate;
 	const combatentes = estadoAtual.combatentes || [];
 
 	if (combate && combate.ativo && combatentes.length) {
 		boxCombate.classList.remove("oculto");
+		if (tituloCombate) {
+			tituloCombate.textContent = `Batalha (Rodada ${combate.rodada || 1})`;
+		}
 		listaInit.innerHTML = "";
 		const idxAtual = combate.indice_turno % combatentes.length;
 		combatentes.forEach((c, idx) => {
 			const item = document.createElement("div");
-			item.className = `combatente-item${idx === idxAtual ? " turno-ativo" : ""}`;
-			const statusVivo = c.vivo ? `PV ${c.pv_atual}/${c.pv_maximo} · CA ${c.ca}` : "Caído";
-			item.textContent = `[${c.iniciativa}] ${c.nome} — ${statusVivo}`;
+			const classes = ["combatente-item"];
+			if (idx === idxAtual) {
+				classes.push("turno-ativo");
+			}
+			if (c.tipo === "inimigo") {
+				classes.push("inimigo");
+			}
+			if (!c.vivo) {
+				classes.push("combatente-morto");
+			}
+			item.className = classes.join(" ");
+
+			let statusTexto = "";
+			if (c.tipo === "inimigo") {
+				if (!c.vivo || Number(c.pv_atual) <= 0) {
+					statusTexto = "Morto";
+				} else {
+					const ratio = Number(c.pv_maximo) > 0 ? Number(c.pv_atual) / Number(c.pv_maximo) : 1;
+					if (ratio >= 1) {
+						statusTexto = "Vivo (Ileso)";
+					} else if (ratio > 0.5) {
+						statusTexto = "Vivo (Ferido)";
+					} else if (ratio > 0.25) {
+						statusTexto = "Vivo (Muito ferido)";
+					} else {
+						statusTexto = "Vivo (À beira da morte)";
+					}
+				}
+			} else {
+				statusTexto = c.vivo ? `PV ${c.pv_atual}/${c.pv_maximo}` : "Caído";
+			}
+
+			const condicoes = Array.isArray(c.condicoes) && c.condicoes.length ? ` · ${c.condicoes.join(", ")}` : "";
+			item.textContent = `[${c.iniciativa}] ${c.nome} — ${statusTexto}${condicoes}`;
 			listaInit.appendChild(item);
 		});
 	} else {
