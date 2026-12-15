@@ -3,14 +3,16 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="referrer" content="strict-origin-when-cross-origin">
 	<meta name="description" content="Mesa de jogo D&D 2024 solo com IA mestra.">
 	<title>Mesa — Mestre D&amp;D 2024</title>
 	<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="/static/style.css?v=4">
+	<link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
+	<a href="#conteudo-principal" class="skip-link">Pular para o conteúdo</a>
 	<header class="topo-site">
 		<h1 id="titulo-campanha">Mesa D&amp;D 2024</h1>
 		<div class="topo-acoes">
@@ -21,7 +23,7 @@
 		</div>
 	</header>
 
-	<main class="mesa-layout">
+	<main id="conteudo-principal" class="mesa-layout">
 		<aside class="painel-lateral">
 			<div class="painel-scroll">
 				<div class="ficha-cabecalho">
@@ -74,9 +76,11 @@
 
 			<div id="chat-mensagens" class="chat-mensagens"></div>
 			<div id="indicador-ferramenta" class="indicador-ferramenta oculto"></div>
+			<div id="erro-mesa" class="msg-erro msg-erro-mesa oculto" role="alert" aria-live="polite"></div>
 
 			<div class="chat-rodape">
-				<form id="form-acao" class="chat-form">
+				<form id="form-acao" class="chat-form" method="post">
+					<label for="campo-acao" class="sr-only">Ação do jogador</label>
 					<textarea id="campo-acao" placeholder="Descreva sua ação ou fale com o Mestre..." rows="2" required></textarea>
 					<button type="submit" id="btn-enviar">Enviar</button>
 				</form>
@@ -112,80 +116,86 @@
 		</aside>
 	</main>
 
-	<div id="modal-editar-ficha" class="modal-fundo oculto">
+	<div id="modal-editar-ficha" class="modal-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-editar">
 		<div class="modal-conteudo">
 			<div class="modal-cabecalho">
-				<h3>Editar Ficha</h3>
+				<h3 id="titulo-modal-editar">Editar Ficha</h3>
 				<button type="button" class="btn-secundario" id="btn-fechar-editar">Fechar</button>
 			</div>
-			<form id="form-editar-ficha">
+			<form id="form-editar-ficha" method="post">
+				<div id="erro-editar-ficha" class="msg-erro oculto" role="alert" aria-live="polite"></div>
 				<div class="grade-2col">
-					<div class="campo"><label>Nome</label><input id="ed-nome" required></div>
-					<div class="campo"><label>Espécie</label><input id="ed-especie" required></div>
-					<div class="campo"><label>Antecedente</label><input id="ed-antecedente" required></div>
-					<div class="campo"><label>Classe</label><input id="ed-classe" required></div>
-					<div class="campo"><label>Nível</label><input id="ed-nivel" type="number" min="1" max="20"></div>
-					<div class="campo"><label>CA</label><input id="ed-ca" type="number" min="1"></div>
-					<div class="campo"><label>PV Atual</label><input id="ed-pv-atual" type="number" min="0"></div>
-					<div class="campo"><label>PV Máximo</label><input id="ed-pv-maximo" type="number" min="1"></div>
-					<div class="campo"><label>PV Temporário</label><input id="ed-pv-temp" type="number" min="0"></div>
-					<div class="campo"><label>Deslocamento (m)</label><input id="ed-deslocamento" type="number" step="0.5" min="1.5"></div>
-					<div class="campo"><label>FOR</label><input id="ed-for" type="number" min="1" max="30"></div>
-					<div class="campo"><label>DES</label><input id="ed-des" type="number" min="1" max="30"></div>
-					<div class="campo"><label>CON</label><input id="ed-con" type="number" min="1" max="30"></div>
-					<div class="campo"><label>INT</label><input id="ed-int" type="number" min="1" max="30"></div>
-					<div class="campo"><label>SAB</label><input id="ed-sab" type="number" min="1" max="30"></div>
-					<div class="campo"><label>CAR</label><input id="ed-car" type="number" min="1" max="30"></div>
-					<div class="campo"><label>Exaustão (0-6)</label><input id="ed-exaustao" type="number" min="0" max="6"></div>
-					<div class="campo"><label>Concentração</label><input id="ed-concentracao"></div>
+					<div class="campo"><label for="ed-nome">Nome</label><input id="ed-nome" type="text" required></div>
+					<div class="campo"><label for="ed-especie">Espécie</label><input id="ed-especie" type="text" required></div>
+					<div class="campo"><label for="ed-antecedente">Antecedente</label><input id="ed-antecedente" type="text" required></div>
+					<div class="campo"><label for="ed-classe">Classe</label><input id="ed-classe" type="text" required></div>
+					<div class="campo"><label for="ed-nivel">Nível</label><input id="ed-nivel" type="number" min="1" max="20"></div>
+					<div class="campo"><label for="ed-ca">CA</label><input id="ed-ca" type="number" min="1"></div>
+					<div class="campo"><label for="ed-pv-atual">PV Atual</label><input id="ed-pv-atual" type="number" min="0"></div>
+					<div class="campo"><label for="ed-pv-maximo">PV Máximo</label><input id="ed-pv-maximo" type="number" min="1"></div>
+					<div class="campo"><label for="ed-pv-temp">PV Temporário</label><input id="ed-pv-temp" type="number" min="0"></div>
+					<div class="campo"><label for="ed-deslocamento">Deslocamento (m)</label><input id="ed-deslocamento" type="number" step="0.5" min="1.5"></div>
+					<div class="campo"><label for="ed-for">FOR</label><input id="ed-for" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-des">DES</label><input id="ed-des" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-con">CON</label><input id="ed-con" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-int">INT</label><input id="ed-int" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-sab">SAB</label><input id="ed-sab" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-car">CAR</label><input id="ed-car" type="number" min="1" max="30"></div>
+					<div class="campo"><label for="ed-exaustao">Exaustão (0-6)</label><input id="ed-exaustao" type="number" min="0" max="6"></div>
+					<div class="campo"><label for="ed-concentracao">Concentração</label><input id="ed-concentracao" type="text"></div>
 				</div>
 				<div class="campo">
-					<label><input id="ed-inspiracao" type="checkbox" style="width: auto; margin-right: 0.4rem;">Inspiração Heroica ativa</label>
+					<label for="ed-inspiracao"><input id="ed-inspiracao" type="checkbox" style="width: auto; margin-right: 0.4rem;">Inspiração Heroica ativa</label>
 				</div>
 				<button type="submit">Salvar alterações</button>
 			</form>
 		</div>
 	</div>
 
-	<div id="modal-rolar" class="modal-fundo oculto">
+	<div id="modal-rolar" class="modal-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-rolar">
 		<div class="modal-conteudo">
 			<div class="modal-cabecalho">
-				<h3>Rolar Dado Livre</h3>
+				<h3 id="titulo-modal-rolar">Rolar Dado Livre</h3>
 				<button type="button" class="btn-secundario" id="btn-fechar-rolar">Fechar</button>
 			</div>
-			<form id="form-rolar">
-				<div class="campo"><label>Expressão (ex: 1d20+5, 2d6+3)</label><input id="rol-exp" value="1d20" required></div>
+			<form id="form-rolar" method="post">
+				<div id="erro-rolar" class="msg-erro oculto" role="alert" aria-live="polite"></div>
+				<div class="campo"><label for="rol-exp">Expressão (ex: 1d20+5, 2d6+3)</label><input id="rol-exp" type="text" value="1d20" required></div>
 				<div class="campo">
-					<label>Modo</label>
+					<label for="rol-vantagem">Modo</label>
 					<select id="rol-vantagem">
 						<option value="normal">Normal</option>
 						<option value="vantagem">Vantagem</option>
 						<option value="desvantagem">Desvantagem</option>
 					</select>
 				</div>
-				<div class="campo"><label>Motivo</label><input id="rol-motivo" value="Rolagem livre"></div>
+				<div class="campo"><label for="rol-motivo">Motivo</label><input id="rol-motivo" type="text" value="Rolagem livre"></div>
 				<button type="submit">Rolar</button>
 			</form>
 		</div>
 	</div>
 
-	<div id="modal-srd" class="modal-fundo oculto">
+	<div id="modal-srd" class="modal-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-srd">
 		<div class="modal-conteudo">
 			<div class="modal-cabecalho">
-				<h3>Consultar SRD 5.2 (D&amp;D 2024)</h3>
+				<h3 id="titulo-modal-srd">Consultar SRD 5.2 (D&amp;D 2024)</h3>
 				<button type="button" class="btn-secundario" id="btn-fechar-srd">Fechar</button>
 			</div>
-			<form id="form-srd" class="grade-2col" style="margin-bottom: 1rem;">
-				<select id="srd-categoria">
-					<option value="magia">Magia</option>
-					<option value="monstro">Monstro</option>
-					<option value="equipamento">Equipamento</option>
-					<option value="item_magico">Item Mágico</option>
-					<option value="condicao">Condição</option>
-					<option value="regra">Regra</option>
-				</select>
+			<form id="form-srd" class="grade-2col" method="get" style="margin-bottom: 1rem;">
+				<div>
+					<label for="srd-categoria" class="sr-only">Categoria SRD</label>
+					<select id="srd-categoria">
+						<option value="magia">Magia</option>
+						<option value="monstro">Monstro</option>
+						<option value="equipamento">Equipamento</option>
+						<option value="item_magico">Item Mágico</option>
+						<option value="condicao">Condição</option>
+						<option value="regra">Regra</option>
+					</select>
+				</div>
 				<div style="display: flex; gap: 0.4rem;">
-					<input id="srd-busca" placeholder="Ex: Bola de Fogo, Goblin, Agarrado..." required>
+					<label for="srd-busca" class="sr-only">Buscar no SRD</label>
+					<input id="srd-busca" type="text" placeholder="Ex: Bola de Fogo, Goblin, Agarrado..." required>
 					<button type="submit">Buscar</button>
 				</div>
 			</form>
@@ -193,6 +203,6 @@
 		</div>
 	</div>
 
-	<script src="/static/mesa.js?v=4"></script>
+	<script src="/static/mesa.js?v=5" defer></script>
 </body>
 </html>

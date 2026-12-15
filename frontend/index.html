@@ -3,14 +3,16 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="referrer" content="strict-origin-when-cross-origin">
 	<meta name="description" content="Mestre de D&D 2024 solo com IA, regras SRD 5.2 e grid tático.">
 	<title>Mestre D&amp;D 2024 — Campanhas</title>
 	<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="/static/style.css?v=2">
+	<link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
+	<a href="#conteudo-principal" class="skip-link">Pular para o conteúdo</a>
 	<header class="topo-site">
 		<h1>Mestre D&amp;D 2024</h1>
 		<div class="topo-acoes">
@@ -18,7 +20,7 @@
 		</div>
 	</header>
 
-	<main class="container-lobby">
+	<main id="conteudo-principal" class="container-lobby">
 		<section class="card">
 			<h2>Suas Campanhas</h2>
 			<div id="lista-campanhas" class="lista-campanhas">
@@ -39,10 +41,11 @@
 			</div>
 			<div class="bloco-atalho-lobby">
 				<button type="button" id="btn-personagem-primeiro">Começar pelo Personagem</button>
-				<p class="meta-texto" style="margin: 0.45rem 0 0 0;">Inicia sem título nem cenário. Você cria o herói primeiro e o Mestre gera a campanha sob medida ao concluir a ficha.</p>
+				<p class="meta-texto">Inicia sem título nem cenário. Você cria o herói primeiro e o Mestre gera a campanha sob medida ao concluir a ficha.</p>
 			</div>
 			<div class="divisoria-form">ou configure a campanha antes</div>
-			<form id="form-nova-campanha">
+			<div id="erro-lobby" class="msg-erro oculto" role="alert" aria-live="polite"></div>
+			<form id="form-nova-campanha" method="post">
 				<div class="campo">
 					<label for="titulo">Título da Campanha</label>
 					<input id="titulo" name="titulo" type="text" required placeholder="Ex: Sombras sobre Phandalin">
@@ -63,6 +66,6 @@
 		</section>
 	</main>
 
-	<script src="/static/lobby.js?v=2"></script>
+	<script src="/static/lobby.js?v=3" defer></script>
 </body>
 </html>

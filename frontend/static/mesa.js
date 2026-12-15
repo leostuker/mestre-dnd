@@ -12,6 +12,18 @@ let gravadorMidia = null;
 let streamMicrofone = null;
 let chunksAudio = [];
 let gravandoAudio = false;
+let elementoFocoAnterior = null;
+
+const controladorEventos = new AbortController();
+const urlsBlobAtivas = new Set();
+
+window.addEventListener("pagehide", () => {
+	controladorEventos.abort();
+	for (const url of urlsBlobAtivas) {
+		URL.revokeObjectURL(url);
+	}
+	urlsBlobAtivas.clear();
+}, { once: true });
 
 const chatEl = document.getElementById("chat-mensagens");
 const indicadorEl = document.getElementById("indicador-ferramenta");
@@ -20,6 +32,48 @@ const btnEnviar = document.getElementById("btn-enviar");
 const btnToggleNarracao = document.getElementById("btn-toggle-narracao");
 const btnPararAudio = document.getElementById("btn-parar-audio");
 const btnGravarAudio = document.getElementById("btn-gravar-audio");
+const tabuleiroGridEl = document.getElementById("tabuleiro-grid");
+const erroMesaEl = document.getElementById("erro-mesa");
+const erroEditarEl = document.getElementById("erro-editar-ficha");
+const erroRolarEl = document.getElementById("erro-rolar");
+
+function mostrarErroElemento(el, mensagem) {
+	if (!el) {
+		return;
+	}
+	el.textContent = mensagem;
+	el.classList.remove("oculto");
+}
+
+function limparErroElemento(el) {
+	if (!el) {
+		return;
+	}
+	el.textContent = "";
+	el.classList.add("oculto");
+}
+
+function abrirModal(modal, focoInicial) {
+	if (!modal) {
+		return;
+	}
+	elementoFocoAnterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+	modal.classList.remove("oculto");
+	if (focoInicial) {
+		focoInicial.focus();
+	}
+}
+
+function fecharModal(modal) {
+	if (!modal) {
+		return;
+	}
+	modal.classList.add("oculto");
+	if (elementoFocoAnterior && typeof elementoFocoAnterior.focus === "function") {
+		elementoFocoAnterior.focus();
+	}
+	elementoFocoAnterior = null;
+}
 
 function atualizarBotaoNarracao() {
 	btnToggleNarracao.textContent = narracaoAuto ? "Narrar: ON" : "Narrar: OFF";
@@ -94,6 +148,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 	progresso.max = "100";
 	progresso.value = "0";
 	progresso.step = "0.1";
+	progresso.setAttribute("aria-label", "Progresso da narração");
 
 	const tempoEl = document.createElement("span");
 	tempoEl.className = "player-audio-tempo";
@@ -136,7 +191,11 @@ function criarPlayerAudioMensagem(obterTexto) {
 				audioAtual.pause();
 			}
 			audioAtual = playerLocal;
-			await playerLocal.play();
+			try {
+				await playerLocal.play();
+			} catch (erro) {
+				mostrarErroElemento(erroMesaEl, "Não foi possível reproduzir o áudio.");
+			}
 			return;
 		}
 
@@ -155,8 +214,10 @@ function criarPlayerAudioMensagem(obterTexto) {
 			const blob = await resp.blob();
 			if (cacheAudio.url) {
 				URL.revokeObjectURL(cacheAudio.url);
+				urlsBlobAtivas.delete(cacheAudio.url);
 			}
 			cacheAudio.url = URL.createObjectURL(blob);
+			urlsBlobAtivas.add(cacheAudio.url);
 			cacheAudio.texto = textoLimpo;
 
 			if (playerLocal) {
@@ -165,8 +226,8 @@ function criarPlayerAudioMensagem(obterTexto) {
 			playerLocal = new Audio(cacheAudio.url);
 			playerLocal.playbackRate = velocidadeAtual;
 
-			playerLocal.addEventListener("loadedmetadata", atualizarTempoUI);
-			playerLocal.addEventListener("timeupdate", atualizarTempoUI);
+			playerLocal.addEventListener("loadedmetadata", atualizarTempoUI, { signal: controladorEventos.signal });
+			playerLocal.addEventListener("timeupdate", atualizarTempoUI, { signal: controladorEventos.signal });
 			playerLocal.addEventListener("play", () => {
 				if (audioAtual && audioAtual !== playerLocal) {
 					audioAtual.pause();
@@ -174,13 +235,13 @@ function criarPlayerAudioMensagem(obterTexto) {
 				audioAtual = playerLocal;
 				definirEstadoPlay(true);
 				btnPararAudio.classList.remove("oculto");
-			});
+			}, { signal: controladorEventos.signal });
 			playerLocal.addEventListener("pause", () => {
 				definirEstadoPlay(false);
 				if (audioAtual === playerLocal) {
 					btnPararAudio.classList.add("oculto");
 				}
-			});
+			}, { signal: controladorEventos.signal });
 			playerLocal.addEventListener("ended", () => {
 				definirEstadoPlay(false);
 				playerLocal.currentTime = 0;
@@ -189,14 +250,14 @@ function criarPlayerAudioMensagem(obterTexto) {
 					audioAtual = null;
 					btnPararAudio.classList.add("oculto");
 				}
-			});
+			}, { signal: controladorEventos.signal });
 			playerLocal.addEventListener("error", () => {
 				definirEstadoPlay(false);
 				if (audioAtual === playerLocal) {
 					audioAtual = null;
 					btnPararAudio.classList.add("oculto");
 				}
-			});
+			}, { signal: controladorEventos.signal });
 
 			btnOuvir.classList.add("oculto");
 			playerBox.classList.remove("oculto");
@@ -204,10 +265,11 @@ function criarPlayerAudioMensagem(obterTexto) {
 		} catch (erro) {
 			btnOuvir.textContent = "Ouvir";
 			btnOuvir.disabled = false;
+			mostrarErroElemento(erroMesaEl, "Não foi possível gerar ou reproduzir a narração.");
 		}
 	}
 
-	btnOuvir.addEventListener("click", iniciar);
+	btnOuvir.addEventListener("click", iniciar, { signal: controladorEventos.signal });
 
 	btnPlayPause.addEventListener("click", async () => {
 		if (!playerLocal) {
@@ -219,11 +281,15 @@ function criarPlayerAudioMensagem(obterTexto) {
 				audioAtual.pause();
 			}
 			audioAtual = playerLocal;
-			await playerLocal.play();
+			try {
+				await playerLocal.play();
+			} catch (erro) {
+				mostrarErroElemento(erroMesaEl, "Não foi possível reproduzir o áudio.");
+			}
 		} else {
 			playerLocal.pause();
 		}
-	});
+	}, { signal: controladorEventos.signal });
 
 	btnVoltar.addEventListener("click", () => {
 		if (!playerLocal) {
@@ -231,7 +297,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 		}
 		playerLocal.currentTime = Math.max(0, playerLocal.currentTime - 5);
 		atualizarTempoUI();
-	});
+	}, { signal: controladorEventos.signal });
 
 	btnVelocidade.addEventListener("click", () => {
 		const indice = VELOCIDADES_AUDIO.indexOf(velocidadeAtual);
@@ -241,7 +307,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 		if (playerLocal) {
 			playerLocal.playbackRate = velocidadeAtual;
 		}
-	});
+	}, { signal: controladorEventos.signal });
 
 	progresso.addEventListener("input", () => {
 		if (!playerLocal || !Number.isFinite(playerLocal.duration) || playerLocal.duration <= 0) {
@@ -249,7 +315,7 @@ function criarPlayerAudioMensagem(obterTexto) {
 		}
 		playerLocal.currentTime = (Number(progresso.value) / 100) * playerLocal.duration;
 		atualizarTempoUI();
-	});
+	}, { signal: controladorEventos.signal });
 
 	return { rodape, iniciar };
 }
@@ -514,7 +580,22 @@ function renderizarFicha() {
 	for (const [sigla, campo, chaveMod] of mapaAtribs) {
 		const box = document.createElement("div");
 		box.className = "caixa-atributo";
-		box.innerHTML = `<div class="sigla">${sigla}</div><div class="mod">${formatarMod(pers.modificadores[chaveMod])}</div><div class="bruto">${pers[campo]}</div>`;
+
+		const siglaEl = document.createElement("div");
+		siglaEl.className = "sigla";
+		siglaEl.textContent = sigla;
+
+		const modEl = document.createElement("div");
+		modEl.className = "mod";
+		modEl.textContent = formatarMod(pers.modificadores[chaveMod]);
+
+		const brutoEl = document.createElement("div");
+		brutoEl.className = "bruto";
+		brutoEl.textContent = String(pers[campo]);
+
+		box.appendChild(siglaEl);
+		box.appendChild(modEl);
+		box.appendChild(brutoEl);
 		atribEl.appendChild(box);
 	}
 
@@ -565,7 +646,9 @@ function renderizarConteudoAbaFicha() {
 			ul.appendChild(liMag);
 		}
 		if (!ul.children.length) {
-			ul.innerHTML = "<li>Nenhuma magia registrada.</li>";
+			const liVazio = document.createElement("li");
+			liVazio.textContent = "Nenhuma magia registrada.";
+			ul.appendChild(liVazio);
 		}
 	} else if (abaFichaAtiva === "recursos") {
 		for (const rec of pers.recursos_classe || []) {
@@ -579,7 +662,9 @@ function renderizarConteudoAbaFicha() {
 			ul.appendChild(li);
 		}
 		if (!ul.children.length) {
-			ul.innerHTML = "<li>Nenhum recurso registrado.</li>";
+			const liVazio = document.createElement("li");
+			liVazio.textContent = "Nenhum recurso registrado.";
+			ul.appendChild(liVazio);
 		}
 	} else if (abaFichaAtiva === "inventario") {
 		const m = pers.moedas || {};
@@ -598,7 +683,9 @@ function renderizarConteudoAbaFicha() {
 			ul.appendChild(li);
 		}
 		if (!ul.children.length) {
-			ul.innerHTML = "<li>Nenhum aliado ativo.</li>";
+			const liVazio = document.createElement("li");
+			liVazio.textContent = "Nenhum aliado ativo.";
+			ul.appendChild(liVazio);
 		}
 	}
 
@@ -610,7 +697,14 @@ function renderizarPainelDireito() {
 		return;
 	}
 	const camp = estadoAtual.campanha;
-	document.getElementById("box-relogio").innerHTML = `<strong>Dia ${camp.dia_atual}</strong> · ${camp.hora_formatada}<br>Clima: ${camp.clima}`;
+	const boxRelogio = document.getElementById("box-relogio");
+	boxRelogio.innerHTML = "";
+	const diaEl = document.createElement("strong");
+	diaEl.textContent = `Dia ${camp.dia_atual}`;
+	boxRelogio.appendChild(diaEl);
+	boxRelogio.appendChild(document.createTextNode(` · ${camp.hora_formatada}`));
+	boxRelogio.appendChild(document.createElement("br"));
+	boxRelogio.appendChild(document.createTextNode(`Clima: ${camp.clima}`));
 
 	const boxCombate = document.getElementById("box-combate");
 	const tituloCombate = document.getElementById("titulo-combate");
@@ -678,14 +772,15 @@ function renderizarPainelDireito() {
 		ul.appendChild(li);
 	}
 	if (!filtradas.length) {
-		ul.innerHTML = "<li>Nenhum registro nesta aba.</li>";
+		const liVazio = document.createElement("li");
+		liVazio.textContent = "Nenhum registro nesta aba.";
+		ul.appendChild(liVazio);
 	}
 	codexEl.appendChild(ul);
 }
 
 function renderizarGrid() {
 	const painelGrid = document.getElementById("painel-grid");
-	const tabuleiro = document.getElementById("tabuleiro-grid");
 	const combate = estadoAtual ? estadoAtual.combate : null;
 
 	if (!combate || !combate.ativo || combate.modo !== "combate_grid") {
@@ -695,15 +790,15 @@ function renderizarGrid() {
 
 	painelGrid.classList.remove("oculto");
 	if (gridRecolhido) {
-		tabuleiro.classList.add("oculto");
+		tabuleiroGridEl.classList.add("oculto");
 		return;
 	}
-	tabuleiro.classList.remove("oculto");
+	tabuleiroGridEl.classList.remove("oculto");
 
 	const largura = combate.largura_grid || 12;
 	const altura = combate.altura_grid || 12;
-	tabuleiro.style.gridTemplateColumns = `repeat(${largura}, 1fr)`;
-	tabuleiro.innerHTML = "";
+	tabuleiroGridEl.style.gridTemplateColumns = `repeat(${largura}, 1fr)`;
+	tabuleiroGridEl.innerHTML = "";
 
 	const combatentes = (estadoAtual.combatentes || []).filter((c) => c.vivo);
 	const jogador = combatentes.find((c) => c.tipo === "jogador");
@@ -734,31 +829,61 @@ function renderizarGrid() {
 				const dist = Math.max(Math.abs(x - jogador.pos_x), Math.abs(y - jogador.pos_y)) * 1.5;
 				const custo = obs === "dificil" ? dist * 2 : dist;
 				if (dist > 0 && custo <= restanteM + 0.01) {
+					const rotulo = `Mover para (${x}, ${y}) — ${custo.toFixed(1)}m`;
 					celula.classList.add("alcancavel");
-					celula.title = `Mover para (${x}, ${y}) — ${custo.toFixed(1)}m`;
-					celula.addEventListener("click", () => moverNoGrid(x, y));
+					celula.setAttribute("role", "button");
+					celula.setAttribute("tabindex", "0");
+					celula.setAttribute("aria-label", rotulo);
+					celula.dataset.x = String(x);
+					celula.dataset.y = String(y);
+					celula.title = rotulo;
 				}
 			}
 
-			tabuleiro.appendChild(celula);
+			tabuleiroGridEl.appendChild(celula);
 		}
 	}
 }
 
-async function moverNoGrid(x, y) {
-	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/combate/mover`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ x, y }),
-	});
-	if (!resp.ok) {
-		const err = await resp.json();
-		alert(err.detail || "Movimento inválido.");
+tabuleiroGridEl.addEventListener("click", (e) => {
+	const celula = e.target.closest(".celula-grid.alcancavel");
+	if (!celula) {
 		return;
 	}
-	const dados = await resp.json();
-	estadoAtual = dados.estado;
-	renderizarTudo();
+	moverNoGrid(Number(celula.dataset.x), Number(celula.dataset.y));
+}, { signal: controladorEventos.signal });
+
+tabuleiroGridEl.addEventListener("keydown", (e) => {
+	if (e.key !== "Enter" && e.key !== " ") {
+		return;
+	}
+	const celula = e.target.closest(".celula-grid.alcancavel");
+	if (!celula) {
+		return;
+	}
+	e.preventDefault();
+	moverNoGrid(Number(celula.dataset.x), Number(celula.dataset.y));
+}, { signal: controladorEventos.signal });
+
+async function moverNoGrid(x, y) {
+	limparErroElemento(erroMesaEl);
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/combate/mover`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ x, y }),
+		});
+		if (!resp.ok) {
+			const err = await resp.json().catch(() => ({}));
+			mostrarErroElemento(erroMesaEl, err.detail || "Movimento inválido.");
+			return;
+		}
+		const dados = await resp.json();
+		estadoAtual = dados.estado;
+		renderizarTudo();
+	} catch (erro) {
+		mostrarErroElemento(erroMesaEl, "Falha de conexão ao mover no grid.");
+	}
 }
 
 function renderizarTudo() {
@@ -768,26 +893,32 @@ function renderizarTudo() {
 }
 
 async function carregarCampanhaInicial() {
-	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}`);
-	if (!resp.ok) {
-		window.location.href = "/";
-		return;
+	limparErroElemento(erroMesaEl);
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}`);
+		if (!resp.ok) {
+			window.location.href = "/";
+			return;
+		}
+		const dados = await resp.json();
+		estadoAtual = dados;
+		chatEl.innerHTML = "";
+		for (const msg of dados.mensagens || []) {
+			const el = criarElementoMensagem(msg.papel, msg.conteudo, msg.rolagens || []);
+			chatEl.appendChild(el.box);
+		}
+		rolarChatParaFim();
+		renderizarTudo();
+	} catch (erro) {
+		mostrarErroElemento(erroMesaEl, "Não foi possível carregar os dados da campanha.");
 	}
-	const dados = await resp.json();
-	estadoAtual = dados;
-	chatEl.innerHTML = "";
-	for (const msg of dados.mensagens || []) {
-		const el = criarElementoMensagem(msg.papel, msg.conteudo, msg.rolagens || []);
-		chatEl.appendChild(el.box);
-	}
-	rolarChatParaFim();
-	renderizarTudo();
 }
 
 async function enviarAcao(texto) {
 	if (enviandoTurno || !texto.trim()) {
 		return;
 	}
+	limparErroElemento(erroMesaEl);
 	enviandoTurno = true;
 	btnEnviar.disabled = true;
 	campoAcao.value = "";
@@ -799,74 +930,78 @@ async function enviarAcao(texto) {
 	chatEl.appendChild(msgMestre.box);
 	rolarChatParaFim();
 
-	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/acao`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ texto: texto.trim() }),
-	});
-
-	if (!resp.ok) {
-		msgMestre.atualizarConteudo("Erro ao enviar ação para o servidor.");
-		enviandoTurno = false;
-		btnEnviar.disabled = false;
-		return;
-	}
-
-	const leitor = resp.body.getReader();
-	const decodificador = new TextDecoder("utf-8");
-	let buffer = "";
 	let textoMestre = "";
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/acao`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ texto: texto.trim() }),
+		});
 
-	while (true) {
-		const { done, value } = await leitor.read();
-		if (done) {
-			break;
+		if (!resp.ok || !resp.body) {
+			msgMestre.atualizarConteudo("Erro ao enviar ação para o servidor.");
+			return;
 		}
-		buffer += decodificador.decode(value, { stream: true });
-		const blocos = buffer.split("\n\n");
-		buffer = blocos.pop();
 
-		for (const bloco of blocos) {
-			const linhas = bloco.split("\n");
-			let evento = "message";
-			let dadoStr = "";
-			for (const l of linhas) {
-				if (l.startsWith("event:")) {
-					evento = l.slice(6).trim();
-				} else if (l.startsWith("data:")) {
-					dadoStr += l.slice(5).trim();
+		const leitor = resp.body.getReader();
+		const decodificador = new TextDecoder("utf-8");
+		let buffer = "";
+
+		while (true) {
+			const { done, value } = await leitor.read();
+			if (done) {
+				break;
+			}
+			buffer += decodificador.decode(value, { stream: true });
+			const blocos = buffer.split("\n\n");
+			buffer = blocos.pop();
+
+			for (const bloco of blocos) {
+				const linhas = bloco.split("\n");
+				let evento = "message";
+				let dadoStr = "";
+				for (const l of linhas) {
+					if (l.startsWith("event:")) {
+						evento = l.slice(6).trim();
+					} else if (l.startsWith("data:")) {
+						dadoStr += l.slice(5).trim();
+					}
+				}
+				if (!dadoStr) {
+					continue;
+				}
+				const payload = JSON.parse(dadoStr);
+				if (evento === "texto") {
+					indicadorEl.classList.add("oculto");
+					textoMestre += payload.conteudo;
+					msgMestre.atualizarConteudo(textoMestre);
+					rolarChatParaFim();
+				} else if (evento === "ferramenta") {
+					indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
+					indicadorEl.classList.remove("oculto");
+				} else if (evento === "rolagem") {
+					msgMestre.rolagensBox.classList.remove("oculto");
+					msgMestre.rolagensBox.appendChild(criarBadgeRolagem(payload));
+					rolarChatParaFim();
+				} else if (evento === "estado") {
+					estadoAtual = payload;
+					renderizarTudo();
+				} else if (evento === "erro") {
+					textoMestre += `\n[Erro: ${payload.mensagem}]`;
+					msgMestre.atualizarConteudo(textoMestre);
 				}
 			}
-			if (!dadoStr) {
-				continue;
-			}
-			const payload = JSON.parse(dadoStr);
-			if (evento === "texto") {
-				indicadorEl.classList.add("oculto");
-				textoMestre += payload.conteudo;
-				msgMestre.atualizarConteudo(textoMestre);
-				rolarChatParaFim();
-			} else if (evento === "ferramenta") {
-				indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
-				indicadorEl.classList.remove("oculto");
-			} else if (evento === "rolagem") {
-				msgMestre.rolagensBox.classList.remove("oculto");
-				msgMestre.rolagensBox.appendChild(criarBadgeRolagem(payload));
-				rolarChatParaFim();
-			} else if (evento === "estado") {
-				estadoAtual = payload;
-				renderizarTudo();
-			} else if (evento === "erro") {
-				textoMestre += `\n[Erro: ${payload.mensagem}]`;
-				msgMestre.atualizarConteudo(textoMestre);
-			}
 		}
+	} catch (erro) {
+		msgMestre.atualizarConteudo(textoMestre || "Falha de conexão ao receber resposta do Mestre.");
+		mostrarErroElemento(erroMesaEl, "Falha de conexão durante o turno.");
+	} finally {
+		indicadorEl.classList.add("oculto");
+		enviandoTurno = false;
+		btnEnviar.disabled = false;
+		campoAcao.focus();
 	}
 
-	indicadorEl.classList.add("oculto");
-	enviandoTurno = false;
-	btnEnviar.disabled = false;
-	campoAcao.focus();
 	if (narracaoAuto && textoMestre.trim() && msgMestre.iniciarAudio) {
 		msgMestre.iniciarAudio();
 	}
@@ -875,14 +1010,14 @@ async function enviarAcao(texto) {
 document.getElementById("form-acao").addEventListener("submit", (e) => {
 	e.preventDefault();
 	enviarAcao(campoAcao.value);
-});
+}, { signal: controladorEventos.signal });
 
 campoAcao.addEventListener("keydown", (e) => {
 	if (e.key === "Enter" && !e.shiftKey) {
 		e.preventDefault();
 		enviarAcao(campoAcao.value);
 	}
-});
+}, { signal: controladorEventos.signal });
 
 document.getElementById("abas-ficha").addEventListener("click", (e) => {
 	const btn = e.target.closest(".aba-btn");
@@ -894,7 +1029,7 @@ document.getElementById("abas-ficha").addEventListener("click", (e) => {
 		b.classList.toggle("ativa", b === btn);
 	}
 	renderizarConteudoAbaFicha();
-});
+}, { signal: controladorEventos.signal });
 
 document.getElementById("abas-codex").addEventListener("click", (e) => {
 	const btn = e.target.closest(".aba-btn");
@@ -906,16 +1041,20 @@ document.getElementById("abas-codex").addEventListener("click", (e) => {
 		b.classList.toggle("ativa", b === btn);
 	}
 	renderizarPainelDireito();
-});
+}, { signal: controladorEventos.signal });
 
 document.getElementById("btn-recolher-grid").addEventListener("click", () => {
 	gridRecolhido = !gridRecolhido;
 	document.getElementById("btn-recolher-grid").textContent = gridRecolhido ? "Expandir" : "Recolher";
 	renderizarGrid();
-});
+}, { signal: controladorEventos.signal });
 
 const modalEditar = document.getElementById("modal-editar-ficha");
 document.getElementById("btn-editar-ficha").addEventListener("click", () => {
+	if (!estadoAtual) {
+		return;
+	}
+	limparErroElemento(erroEditarEl);
 	const p = estadoAtual.personagem;
 	document.getElementById("ed-nome").value = p.nome;
 	document.getElementById("ed-especie").value = p.especie;
@@ -936,15 +1075,16 @@ document.getElementById("btn-editar-ficha").addEventListener("click", () => {
 	document.getElementById("ed-exaustao").value = p.nivel_exaustao;
 	document.getElementById("ed-concentracao").value = p.concentracao_magia || "";
 	document.getElementById("ed-inspiracao").checked = Boolean(p.inspiracao_heroica);
-	modalEditar.classList.remove("oculto");
-});
+	abrirModal(modalEditar, document.getElementById("ed-nome"));
+}, { signal: controladorEventos.signal });
 
 document.getElementById("btn-fechar-editar").addEventListener("click", () => {
-	modalEditar.classList.add("oculto");
-});
+	fecharModal(modalEditar);
+}, { signal: controladorEventos.signal });
 
 document.getElementById("form-editar-ficha").addEventListener("submit", async (e) => {
 	e.preventDefault();
+	limparErroElemento(erroEditarEl);
 	const payload = {
 		nome: document.getElementById("ed-nome").value,
 		especie: document.getElementById("ed-especie").value,
@@ -966,76 +1106,131 @@ document.getElementById("form-editar-ficha").addEventListener("submit", async (e
 		concentracao_magia: document.getElementById("ed-concentracao").value,
 		inspiracao_heroica: document.getElementById("ed-inspiracao").checked,
 	};
-	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/personagem`, {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(payload),
-	});
-	if (resp.ok) {
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/personagem`, {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (!resp.ok) {
+			mostrarErroElemento(erroEditarEl, "Erro ao salvar alterações da ficha.");
+			return;
+		}
 		estadoAtual = await resp.json();
 		renderizarTudo();
-		modalEditar.classList.add("oculto");
+		fecharModal(modalEditar);
+	} catch (erro) {
+		mostrarErroElemento(erroEditarEl, "Falha de conexão ao salvar ficha.");
 	}
-});
+}, { signal: controladorEventos.signal });
 
 const modalRolar = document.getElementById("modal-rolar");
-document.getElementById("btn-abrir-rolar").addEventListener("click", () => modalRolar.classList.remove("oculto"));
-document.getElementById("btn-fechar-rolar").addEventListener("click", () => modalRolar.classList.add("oculto"));
+document.getElementById("btn-abrir-rolar").addEventListener("click", () => {
+	limparErroElemento(erroRolarEl);
+	abrirModal(modalRolar, document.getElementById("rol-exp"));
+}, { signal: controladorEventos.signal });
+document.getElementById("btn-fechar-rolar").addEventListener("click", () => fecharModal(modalRolar), { signal: controladorEventos.signal });
 
 document.getElementById("form-rolar").addEventListener("submit", async (e) => {
 	e.preventDefault();
+	limparErroElemento(erroRolarEl);
 	const payload = {
 		expressao: document.getElementById("rol-exp").value,
 		vantagem: document.getElementById("rol-vantagem").value,
 		motivo: document.getElementById("rol-motivo").value,
 	};
-	const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/rolar`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(payload),
-	});
-	if (!resp.ok) {
-		alert("Expressão de dado inválida.");
-		return;
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/rolar`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (!resp.ok) {
+			mostrarErroElemento(erroRolarEl, "Expressão de dado inválida.");
+			return;
+		}
+		const dados = await resp.json();
+		const el = criarElementoMensagem("sistema", `Rolagem manual (${payload.motivo})`, [dados.badge]);
+		chatEl.appendChild(el.box);
+		rolarChatParaFim();
+		fecharModal(modalRolar);
+	} catch (erro) {
+		mostrarErroElemento(erroRolarEl, "Falha de conexão ao rolar dado.");
 	}
-	const dados = await resp.json();
-	const el = criarElementoMensagem("sistema", `Rolagem manual (${payload.motivo})`, [dados.badge]);
-	chatEl.appendChild(el.box);
-	rolarChatParaFim();
-	modalRolar.classList.add("oculto");
-});
+}, { signal: controladorEventos.signal });
 
 const modalSrd = document.getElementById("modal-srd");
-document.getElementById("btn-abrir-srd").addEventListener("click", () => modalSrd.classList.remove("oculto"));
-document.getElementById("btn-fechar-srd").addEventListener("click", () => modalSrd.classList.add("oculto"));
+document.getElementById("btn-abrir-srd").addEventListener("click", () => {
+	abrirModal(modalSrd, document.getElementById("srd-busca"));
+}, { signal: controladorEventos.signal });
+document.getElementById("btn-fechar-srd").addEventListener("click", () => fecharModal(modalSrd), { signal: controladorEventos.signal });
+
+for (const modal of [modalEditar, modalRolar, modalSrd]) {
+	modal.addEventListener("click", (e) => {
+		if (e.target === modal) {
+			fecharModal(modal);
+		}
+	}, { signal: controladorEventos.signal });
+}
+
+document.addEventListener("keydown", (e) => {
+	if (e.key !== "Escape") {
+		return;
+	}
+	for (const modal of [modalEditar, modalRolar, modalSrd]) {
+		if (!modal.classList.contains("oculto")) {
+			fecharModal(modal);
+			break;
+		}
+	}
+}, { signal: controladorEventos.signal });
 
 document.getElementById("form-srd").addEventListener("submit", async (e) => {
 	e.preventDefault();
 	const cat = document.getElementById("srd-categoria").value;
 	const busca = document.getElementById("srd-busca").value;
-	const resp = await fetch(`/api/srd?categoria=${encodeURIComponent(cat)}&busca=${encodeURIComponent(busca)}`);
-	const dados = await resp.json();
 	const box = document.getElementById("srd-resultados");
 	box.innerHTML = "";
-	for (const item of dados.resultados || []) {
-		const li = document.createElement("li");
-		li.innerHTML = `<strong>${item.nome}</strong><br><span class="meta-texto" style="white-space: pre-wrap;">${item.descricao}</span>`;
-		box.appendChild(li);
+	try {
+		const resp = await fetch(`/api/srd?categoria=${encodeURIComponent(cat)}&busca=${encodeURIComponent(busca)}`);
+		if (!resp.ok) {
+			throw new Error("Erro ao consultar SRD.");
+		}
+		const dados = await resp.json();
+		for (const item of dados.resultados || []) {
+			const li = document.createElement("li");
+			const titulo = document.createElement("strong");
+			titulo.textContent = item.nome || "";
+			const desc = document.createElement("span");
+			desc.className = "meta-texto";
+			desc.style.whiteSpace = "pre-wrap";
+			desc.textContent = item.descricao || "";
+			li.appendChild(titulo);
+			li.appendChild(document.createElement("br"));
+			li.appendChild(desc);
+			box.appendChild(li);
+		}
+		if (!dados.resultados || !dados.resultados.length) {
+			const liVazio = document.createElement("li");
+			liVazio.textContent = "Nenhum resultado encontrado no SRD 5.2.";
+			box.appendChild(liVazio);
+		}
+	} catch (erro) {
+		const liErro = document.createElement("li");
+		liErro.textContent = "Não foi possível consultar o SRD 5.2.";
+		box.appendChild(liErro);
 	}
-	if (!dados.resultados || !dados.resultados.length) {
-		box.innerHTML = "<li>Nenhum resultado encontrado no SRD 5.2.</li>";
-	}
-});
+}, { signal: controladorEventos.signal });
 
 btnToggleNarracao.addEventListener("click", () => {
 	narracaoAuto = !narracaoAuto;
 	localStorage.setItem("mestre_dnd_narrar_auto", String(narracaoAuto));
 	atualizarBotaoNarracao();
-});
+}, { signal: controladorEventos.signal });
 
 btnPararAudio.addEventListener("click", () => {
 	pararAudioAtual();
-});
+}, { signal: controladorEventos.signal });
 
 function escolherMimeGravacao() {
 	if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
@@ -1051,6 +1246,7 @@ function escolherMimeGravacao() {
 }
 
 async function enviarAudioParaTranscricao(blob, mimeType) {
+	limparErroElemento(erroMesaEl);
 	btnGravarAudio.disabled = true;
 	btnGravarAudio.textContent = "Transcrevendo...";
 	try {
@@ -1063,7 +1259,7 @@ async function enviarAudioParaTranscricao(blob, mimeType) {
 		});
 		if (!resp.ok) {
 			const erro = await resp.json().catch(() => ({}));
-			alert(erro.detail || "Não foi possível transcrever o áudio.");
+			mostrarErroElemento(erroMesaEl, erro.detail || "Não foi possível transcrever o áudio.");
 			return;
 		}
 		const dados = await resp.json();
@@ -1073,6 +1269,8 @@ async function enviarAudioParaTranscricao(blob, mimeType) {
 			campoAcao.value = atual ? `${atual} ${textoTranscrito}` : textoTranscrito;
 			campoAcao.focus();
 		}
+	} catch (erro) {
+		mostrarErroElemento(erroMesaEl, "Falha de conexão ao transcrever o áudio.");
 	} finally {
 		btnGravarAudio.disabled = false;
 		btnGravarAudio.textContent = "Gravar áudio";
@@ -1080,19 +1278,20 @@ async function enviarAudioParaTranscricao(blob, mimeType) {
 }
 
 btnGravarAudio.addEventListener("click", async () => {
+	limparErroElemento(erroMesaEl);
 	if (gravandoAudio && gravadorMidia) {
 		gravadorMidia.stop();
 		return;
 	}
 	if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-		alert("Gravação de áudio não suportada neste navegador ou contexto.");
+		mostrarErroElemento(erroMesaEl, "Gravação de áudio não suportada neste navegador ou contexto.");
 		return;
 	}
 
 	try {
 		streamMicrofone = await navigator.mediaDevices.getUserMedia({ audio: true });
 	} catch (erro) {
-		alert("Permissão de microfone negada ou indisponível.");
+		mostrarErroElemento(erroMesaEl, "Permissão de microfone negada ou indisponível.");
 		return;
 	}
 
@@ -1107,7 +1306,7 @@ btnGravarAudio.addEventListener("click", async () => {
 		if (e.data && e.data.size > 0) {
 			chunksAudio.push(e.data);
 		}
-	});
+	}, { signal: controladorEventos.signal });
 
 	gravadorMidia.addEventListener("stop", async () => {
 		gravandoAudio = false;
@@ -1127,10 +1326,10 @@ btnGravarAudio.addEventListener("click", async () => {
 		} else {
 			btnGravarAudio.textContent = "Gravar áudio";
 		}
-	});
+	}, { signal: controladorEventos.signal });
 
 	gravadorMidia.start();
-});
+}, { signal: controladorEventos.signal });
 
 atualizarBotaoNarracao();
 carregarCampanhaInicial();
