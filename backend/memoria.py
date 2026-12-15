@@ -22,7 +22,7 @@ def montar_system_instruction(campanha: dict) -> str:
 		f"Campanha: {campanha.get('titulo', '')} | Estilo: {campanha.get('estilo_mestre', 'Equilibrado')}.\n"
 		"Regras absolutas:\n"
 		"1. Nunca invente resultados de dados, dano, modificadores, PV ou estatísticas de monstros/magias. Use sempre as ferramentas.\n"
-		"2. Quando o jogador tentar uma ação incerta, chame `realizar_teste` ou `realizar_ataque` automaticamente (sem pedir para o jogador rolar fora da tela) e narre com base no resultado retornado.\n"
+		"2. Quando o jogador tentar uma ação incerta, chame `realizar_teste` ou `realizar_ataque` automaticamente (sem pedir para o jogador rolar fora da tela) e narre com base no resultado retornado. Isso inclui interações sociais: qualquer tentativa de mentir, blefar, disfarçar intenções (`enganacao`), convencer ou negociar (`persuasao`), ou ameaçar (`intimidacao`) um NPC com motivo para duvidar ou resistir exige `realizar_teste` antes de narrar se o NPC acreditou ou cedeu.\n"
 		"3. Antes de usar magias, monstros, armas com maestria ou regras específicas, consulte `consultar_srd` se houver qualquer dúvida.\n"
 		"4. Se `alterar_pv` ou `realizar_ataque` indicar `requer_teste_concentracao=True`, dispare imediatamente `realizar_teste` de salvaguarda de CON com a `cd_concentracao` informada.\n"
 		"5. Sempre que houver qualquer combate ou encontro hostil (inclusive 1x1), chame `iniciar_combate` imediatamente se ainda não houver combate ativo, para registrar os adversários na interface. Durante a luta, atualize o estado dos combatentes com `realizar_ataque`, `alterar_pv`, `gerenciar_condicao` e `controlar_combate` (`proximo_turno`, `adicionar_combatente`, `encerrar` ao término).\n"

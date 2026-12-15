@@ -34,9 +34,24 @@ def _converter_ferramentas(ferramentas: list[dict]) -> list[types.Tool]:
 	return [types.Tool(function_declarations=declaracoes)]
 
 
+def _montar_thinking_config(thinking_level: str | None) -> types.ThinkingConfig | None:
+	nivel = (thinking_level or "").strip().upper()
+	if not nivel:
+		return None
+	return types.ThinkingConfig(thinking_level=nivel)
+
+
 class ProvedorGemini(ProvedorIA):
-	def __init__(self, modelo: str | None = None, api_key: str | None = None):
+	def __init__(
+		self,
+		modelo: str | None = None,
+		api_key: str | None = None,
+		thinking_level: str | None = None,
+	):
 		self.modelo = modelo or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+		self.thinking_level = (
+			thinking_level if thinking_level is not None else os.getenv("GEMINI_THINKING_LEVEL", "")
+		).strip() or None
 		chave = api_key or os.getenv("GEMINI_API_KEY")
 		self.client = genai.Client(api_key=chave) if chave else genai.Client()
 
@@ -71,9 +86,11 @@ class ProvedorGemini(ProvedorIA):
 		executor_ferramenta: Callable[[str, dict], tuple[dict, list]],
 	) -> Iterator[dict]:
 		tools_gemini = _converter_ferramentas(ferramentas)
+		thinking_config = _montar_thinking_config(self.thinking_level)
 		config = types.GenerateContentConfig(
 			system_instruction=system_instruction,
 			tools=tools_gemini or None,
+			thinking_config=thinking_config,
 		)
 		conteudos = [
 			types.Content(

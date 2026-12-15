@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from backend import main as app_main
 from backend.audio import limpar_texto_para_narracao
 from backend.ferramentas import DEFINICOES_FERRAMENTAS
-from backend.ia.gemini import _converter_ferramentas, normalizar_mime_audio
+from backend.ia.gemini import _converter_ferramentas, _montar_thinking_config, normalizar_mime_audio
 from backend.memoria import montar_system_instruction
 
 
@@ -204,3 +204,14 @@ def test_formatar_sse_serializa_datetime_e_decimal():
 	dados = json.loads(sse.split("data: ", 1)[1])
 	assert dados["campanha"]["atualizada_em"] == "2026-12-14T17:46:00"
 	assert dados["personagem"]["deslocamento_m"] == 9.0
+
+
+def test_montar_thinking_config():
+	assert _montar_thinking_config(None) is None
+	assert _montar_thinking_config("") is None
+	cfg_low = _montar_thinking_config("low")
+	assert cfg_low is not None
+	assert cfg_low.thinking_level.value == "LOW"
+	cfg_high = _montar_thinking_config("HIGH")
+	assert cfg_high is not None
+	assert cfg_high.thinking_level.value == "HIGH"

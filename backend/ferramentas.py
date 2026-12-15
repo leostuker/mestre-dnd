@@ -141,7 +141,7 @@ DEFINICOES_FERRAMENTAS = [
 	{
 		"type": "function",
 		"name": "realizar_teste",
-		"description": "Executa um teste de perícia, atributo ou salvaguarda usando automaticamente os bônus reais da ficha e Exaustão 2024.",
+		"description": "Executa um teste de perícia, atributo ou salvaguarda usando automaticamente os bônus reais da ficha e Exaustão 2024. Use também em interações sociais incertas: mentira/blefe (enganacao), convencimento/negociação (persuasao), ameaça (intimidacao) e leitura de intenções (intuicao).",
 		"parameters": {
 			"type": "object",
 			"properties": {
