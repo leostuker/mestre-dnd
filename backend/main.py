@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from backend.audio import sintetizar_narracao
 from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
 from backend.combate import validar_movimento
-from backend.ferramentas import DEFINICOES_FERRAMENTAS, executar_ferramenta
+from backend.ferramentas import executar_ferramenta, filtrar_ferramentas_por_modo
 from backend.ia import criar_provedor_ia
 from backend.memoria import (
 	atualizar_resumo_se_necessario,
@@ -476,9 +476,11 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 
 	with get_db_connection() as conn:
 		with conn.cursor() as cur:
-			cur.execute("SELECT 1 FROM campanhas WHERE id_campanha = %s", (id_campanha,))
-			if not cur.fetchone():
+			cur.execute("SELECT modo_atual FROM campanhas WHERE id_campanha = %s", (id_campanha,))
+			campanha_row = cur.fetchone()
+			if not campanha_row:
 				raise HTTPException(status_code=404, detail="Campanha não encontrada.")
+			modo_atual = campanha_row["modo_atual"]
 			cur.execute(
 				"INSERT INTO mensagens (id_campanha, papel, conteudo) VALUES (%s, 'jogador', %s)",
 				(id_campanha, texto_jogador),
@@ -501,7 +503,7 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 				for evento in provedor.executar_turno_stream(
 					system_instruction=system_instruction,
 					prompt_usuario=prompt_usuario,
-					ferramentas=DEFINICOES_FERRAMENTAS,
+					ferramentas=filtrar_ferramentas_por_modo(modo_atual),
 					executor_ferramenta=executar_no_turno,
 				):
 					tipo = evento["tipo"]

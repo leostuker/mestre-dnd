@@ -444,6 +444,32 @@ DEFINICOES_FERRAMENTAS = [
 			"required": ["categoria", "busca"],
 		},
 	},
+	{
+		"type": "function",
+		"name": "executar_sequencia",
+		"description": "Executa em lote uma sequência de ferramentas no servidor em uma única chamada, com suporte a ramificação condicional (se_sucesso/se_falha) baseada no passo anterior.",
+		"parameters": {
+			"type": "object",
+			"properties": {
+				"passos": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"ferramenta": {"type": "string"},
+							"argumentos": {"type": "object"},
+							"condicao": {
+								"type": "string",
+								"enum": ["sempre", "se_sucesso", "se_falha"],
+							},
+						},
+						"required": ["ferramenta", "argumentos"],
+					},
+				},
+			},
+			"required": ["passos"],
+		},
+	},
 ]
 
 
@@ -876,16 +902,47 @@ def _aplicar_dano_no_registro(cur, id_campanha: int, tipo_alvo: str, registro: d
 	concentrando = registro.get("concentracao_magia", "")
 	requer_concentracao = bool(concentrando and dano > 0 and novo_pv > 0)
 	cd_concentracao = calcular_cd_concentracao(dano) if requer_concentracao else None
+	concentracao_resultado = None
+	conc_final = "" if novo_pv == 0 else concentrando
+
+	if requer_concentracao:
+		bonus_con = 0
+		if tipo_alvo == "personagem":
+			bonus_con, _ = _calcular_bonus_teste_personagem(registro, "salvaguarda", "con")
+		elif tipo_alvo == "combatente" and registro.get("tipo") == "jogador":
+			pers_conc = _buscar_personagem(cur, id_campanha)
+			if pers_conc:
+				bonus_con, _ = _calcular_bonus_teste_personagem(pers_conc, "salvaguarda", "con")
+		d20_conc = rolar_d20("normal")
+		total_conc = d20_conc["natural"] + bonus_con
+		manteve_conc = total_conc >= cd_concentracao
+		if not manteve_conc:
+			conc_final = ""
+		sinal_conc = "+" if bonus_con >= 0 else ""
+		status_conc = "Manteve" if manteve_conc else "Perdeu"
+		_registrar_badge_rolagem(
+			eventos_ui,
+			f"{registro.get('nome', 'Alvo')} · Concentração ({concentrando})",
+			f"1d20({d20_conc['dados']}) {sinal_conc}{bonus_con} = {total_conc} vs CD {cd_concentracao} · {status_conc}",
+			sucesso=manteve_conc,
+			critico=d20_conc["critico"],
+		)
+		concentracao_resultado = {
+			"magia": concentrando,
+			"cd": cd_concentracao,
+			"dados": d20_conc["dados"],
+			"bonus": bonus_con,
+			"total": total_conc,
+			"manteve": manteve_conc,
+		}
 
 	if tipo_alvo == "personagem":
-		conc_final = "" if novo_pv == 0 else concentrando
 		cur.execute(
 			"UPDATE personagens SET pv_atual = %s, pv_temporario = %s, concentracao_magia = %s WHERE id_campanha = %s",
 			(novo_pv, pv_temp, conc_final, id_campanha),
 		)
 		_sincronizar_pv_combatente_se_ativo(cur, id_campanha, registro["nome"], novo_pv)
 	elif tipo_alvo == "combatente":
-		conc_final = "" if novo_pv == 0 else concentrando
 		cur.execute(
 			"UPDATE combatentes SET pv_atual = %s, vivo = %s, concentracao_magia = %s WHERE id_combatente = %s",
 			(novo_pv, novo_pv > 0, conc_final, registro["id_combatente"]),
@@ -909,9 +966,7 @@ def _aplicar_dano_no_registro(cur, id_campanha: int, tipo_alvo: str, registro: d
 		"dano_aplicado": dano,
 		"morte_instantanea": morte_instantanea,
 		"inconsciente": novo_pv == 0,
-		"requer_teste_concentracao": requer_concentracao,
-		"magia_concentrada": concentrando if requer_concentracao else "",
-		"cd_concentracao": cd_concentracao,
+		"concentracao_resultado": concentracao_resultado,
 	}
 
 
@@ -1620,6 +1675,50 @@ def _exec_consultar_srd(cur, id_campanha: int, args: dict, eventos_ui: list) -> 
 	return {"categoria": args["categoria"], "busca": args["busca"], "total": len(resultados), "resultados": resultados}
 
 
+def _extrair_desfecho_passo(resultado: dict) -> bool | None:
+	if not isinstance(resultado, dict):
+		return None
+	if "sucesso" in resultado and resultado["sucesso"] is not None:
+		return bool(resultado["sucesso"])
+	if "acertou" in resultado and resultado["acertou"] is not None:
+		return bool(resultado["acertou"])
+	return None
+
+
+def _exec_executar_sequencia(cur, id_campanha: int, args: dict, eventos_ui: list) -> dict:
+	passos = args.get("passos") or []
+	resultados = []
+	ultimo_desfecho = None
+
+	for indice, passo in enumerate(passos):
+		nome_ferramenta = (passo.get("ferramenta") or "").strip()
+		condicao = (passo.get("condicao") or "sempre").strip()
+
+		if condicao == "se_sucesso" and ultimo_desfecho is not True:
+			resultados.append({"indice": indice, "ferramenta": nome_ferramenta, "ignorado": True, "motivo": "condicao_se_sucesso"})
+			continue
+		if condicao == "se_falha" and ultimo_desfecho is not False:
+			resultados.append({"indice": indice, "ferramenta": nome_ferramenta, "ignorado": True, "motivo": "condicao_se_falha"})
+			continue
+
+		if nome_ferramenta == "executar_sequencia":
+			resultados.append({"indice": indice, "ferramenta": nome_ferramenta, "erro": "Chamada recursiva não permitida."})
+			ultimo_desfecho = None
+			continue
+
+		executor = EXECUTORES.get(nome_ferramenta)
+		if not executor:
+			resultados.append({"indice": indice, "ferramenta": nome_ferramenta, "erro": f"Ferramenta '{nome_ferramenta}' não existe."})
+			ultimo_desfecho = None
+			continue
+
+		res_passo = executor(cur, id_campanha, passo.get("argumentos") or {}, eventos_ui)
+		ultimo_desfecho = _extrair_desfecho_passo(res_passo)
+		resultados.append({"indice": indice, "ferramenta": nome_ferramenta, "resultado": res_passo})
+
+	return {"passos": resultados}
+
+
 EXECUTORES = {
 	"configurar_personagem": _exec_configurar_personagem,
 	"gerenciar_magias_personagem": _exec_gerenciar_magias_personagem,
@@ -1644,7 +1743,23 @@ EXECUTORES = {
 	"controlar_combate": _exec_controlar_combate,
 	"definir_campanha": _exec_definir_campanha,
 	"consultar_srd": _exec_consultar_srd,
+	"executar_sequencia": _exec_executar_sequencia,
 }
+
+
+EXCLUIDAS_POR_MODO = {
+	"sessao_zero": {"iniciar_combate", "controlar_combate", "teste_contra_morte"},
+	"combate": {"definir_campanha", "configurar_personagem", "realizar_descanso"},
+	"combate_grid": {"definir_campanha", "configurar_personagem", "realizar_descanso"},
+	"exploracao": {"teste_contra_morte", "controlar_combate"},
+}
+
+
+def filtrar_ferramentas_por_modo(modo: str | None) -> list[dict]:
+	excluidas = EXCLUIDAS_POR_MODO.get((modo or "exploracao").strip().lower(), set())
+	if not excluidas:
+		return list(DEFINICOES_FERRAMENTAS)
+	return [f for f in DEFINICOES_FERRAMENTAS if f["name"] not in excluidas]
 
 
 def executar_ferramenta(conn, id_campanha: int, nome: str, argumentos: dict) -> tuple[dict, list]:

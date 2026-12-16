@@ -190,7 +190,7 @@ def test_sem_cache_em_assets_e_paginas():
 def test_converter_ferramentas_gemini():
 	tools = _converter_ferramentas(DEFINICOES_FERRAMENTAS)
 	assert len(tools) == 1
-	assert len(tools[0].function_declarations) == 23
+	assert len(tools[0].function_declarations) == 24
 
 
 def test_formatar_sse_serializa_datetime_e_decimal():

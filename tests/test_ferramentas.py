@@ -1,4 +1,4 @@
-from backend.ferramentas import DEFINICOES_FERRAMENTAS, EXECUTORES, executar_ferramenta
+from backend.ferramentas import DEFINICOES_FERRAMENTAS, EXECUTORES, executar_ferramenta, filtrar_ferramentas_por_modo
 
 
 class CursorFalso:
@@ -38,9 +38,9 @@ class ConexaoFalsa:
 		self.commitado = True
 
 
-def test_todas_23_ferramentas_declaradas():
+def test_todas_24_ferramentas_declaradas():
 	nomes_definidos = {f["name"] for f in DEFINICOES_FERRAMENTAS}
-	assert len(DEFINICOES_FERRAMENTAS) == 23
+	assert len(DEFINICOES_FERRAMENTAS) == 24
 	assert nomes_definidos == set(EXECUTORES.keys())
 
 
@@ -119,3 +119,99 @@ def test_executar_definir_campanha():
 	sql, params = cur.executados[0]
 	assert "campanha_pendente = FALSE" in sql
 	assert params[0] == "A Coroa Quebrada"
+
+
+def test_concentracao_automatica_ao_sofrer_dano():
+	personagem_mock = {
+		"id_personagem": 1,
+		"nome": "Elara",
+		"nivel": 3,
+		"constituicao": 14,
+		"nivel_exaustao": 0,
+		"pv_atual": 20,
+		"pv_maximo": 20,
+		"pv_temporario": 0,
+		"concentracao_magia": "Bênção",
+		"pericias": {"proficientes": [], "especializacao": []},
+		"salvaguardas": ["CON"],
+	}
+	cur = CursorFalso(resultados_fila=[personagem_mock])
+	conn = ConexaoFalsa(cur)
+	res, eventos = executar_ferramenta(
+		conn,
+		1,
+		"alterar_pv",
+		{"alvo": "jogador", "tipo": "dano", "delta": 6, "motivo": "Flecha"},
+	)
+	assert res["pv_atual"] == 14
+	assert res["concentracao_resultado"] is not None
+	assert res["concentracao_resultado"]["magia"] == "Bênção"
+	assert res["concentracao_resultado"]["cd"] == 10
+	assert res["concentracao_resultado"]["bonus"] == 4
+	assert any(e["tipo"] == "rolagem" and "Concentração" in e["dados"]["titulo"] for e in eventos)
+
+
+def test_executar_sequencia_condicional():
+	personagem_mock = {
+		"id_personagem": 1,
+		"nome": "Lyra",
+		"nivel": 3,
+		"destreza": 16,
+		"nivel_exaustao": 0,
+		"inspiracao_heroica": False,
+		"pericias": {"proficientes": ["Furtividade"], "especializacao": []},
+		"salvaguardas": ["DES"],
+	}
+	cur = CursorFalso(resultados_fila=[personagem_mock])
+	conn = ConexaoFalsa(cur)
+	res, eventos = executar_ferramenta(
+		conn,
+		1,
+		"executar_sequencia",
+		{
+			"passos": [
+				{
+					"ferramenta": "realizar_teste",
+					"argumentos": {
+						"alvo": "jogador",
+						"tipo": "pericia",
+						"chave": "Furtividade",
+						"cd": 100,
+						"motivo": "Teste impossível",
+					},
+				},
+				{
+					"ferramenta": "rolar_dado",
+					"condicao": "se_sucesso",
+					"argumentos": {"expressao": "1d6", "motivo": "Não deve rodar"},
+				},
+				{
+					"ferramenta": "rolar_dado",
+					"condicao": "se_falha",
+					"argumentos": {"expressao": "1d4", "motivo": "Deve rodar na falha"},
+				},
+			]
+		},
+	)
+	passos = res["passos"]
+	assert len(passos) == 3
+	assert passos[0]["resultado"]["sucesso"] is False
+	assert passos[1]["ignorado"] is True
+	assert passos[2]["resultado"]["total"] >= 1
+	assert len(eventos) == 2
+
+
+def test_filtrar_ferramentas_por_modo():
+	combate_nomes = {f["name"] for f in filtrar_ferramentas_por_modo("combate")}
+	assert "realizar_ataque" in combate_nomes
+	assert "controlar_combate" in combate_nomes
+	assert "definir_campanha" not in combate_nomes
+	assert "realizar_descanso" not in combate_nomes
+
+	sessao_zero_nomes = {f["name"] for f in filtrar_ferramentas_por_modo("sessao_zero")}
+	assert "configurar_personagem" in sessao_zero_nomes
+	assert "iniciar_combate" not in sessao_zero_nomes
+
+	exploracao_nomes = {f["name"] for f in filtrar_ferramentas_por_modo("exploracao")}
+	assert "iniciar_combate" in exploracao_nomes
+	assert "controlar_combate" not in exploracao_nomes
