@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from backend.audio import sintetizar_narracao
 from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
 from backend.combate import validar_movimento
+from backend.decisor import planejar_rota_turno
 from backend.ferramentas import executar_ferramenta, filtrar_ferramentas_por_modo
 from backend.ia import criar_provedor_ia
 from backend.memoria import (
@@ -500,10 +501,41 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 				def executar_no_turno(nome_tool: str, args_tool: dict):
 					return executar_ferramenta(conn, id_campanha, nome_tool, args_tool)
 
+				plano = planejar_rota_turno(provedor, prompt_usuario, texto_jogador, modo_atual)
+				if plano["rota"] == "narracao_pura":
+					ferramentas_turno = []
+				elif plano["rota"] == "teste_simples":
+					yield _formatar_sse("ferramenta", {"nome": "realizar_teste"})
+					resultado_teste, eventos_teste = executar_no_turno(
+						"realizar_teste",
+						{
+							"alvo": "jogador",
+							"tipo": plano["tipo"],
+							"chave": plano["chave"],
+							"cd": plano["cd"],
+							"vantagem": plano["vantagem"],
+							"motivo": texto_jogador[:80],
+						},
+					)
+					for ev_teste in eventos_teste:
+						if ev_teste["tipo"] == "rolagem":
+							rolagens_turno.append(ev_teste["dados"])
+							yield _formatar_sse("rolagem", ev_teste["dados"])
+						elif ev_teste["tipo"] == "estado":
+							estado_mudou = True
+					prompt_usuario = (
+						f"{prompt_usuario}\n\n=== RESULTADO DA ROLAGEM JÁ EXECUTADA PELO SISTEMA ===\n"
+						f"{json.dumps(resultado_teste, ensure_ascii=False)}\n"
+						"Narre a cena e as consequências com base nesse resultado sem citar números de dados ou CD."
+					)
+					ferramentas_turno = []
+				else:
+					ferramentas_turno = filtrar_ferramentas_por_modo(modo_atual)
+
 				for evento in provedor.executar_turno_stream(
 					system_instruction=system_instruction,
 					prompt_usuario=prompt_usuario,
-					ferramentas=filtrar_ferramentas_por_modo(modo_atual),
+					ferramentas=ferramentas_turno,
 					executor_ferramenta=executar_no_turno,
 				):
 					tipo = evento["tipo"]

@@ -22,6 +22,9 @@ class ProvedorIA(ABC):
 	def transcrever_audio(self, audio_bytes: bytes, mime_type: str) -> str:
 		pass
 
+	def decidir(self, entrada: str, perguntas: dict) -> dict | None:
+		return None
+
 
 def criar_provedor_ia() -> ProvedorIA:
 	provedor = os.getenv("PROVEDOR_IA", "gemini").strip().lower()

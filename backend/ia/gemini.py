@@ -1,5 +1,7 @@
+import json
 import os
 from typing import Callable, Iterator
+import urllib.request
 
 from google import genai
 from google.genai import types
@@ -41,19 +43,98 @@ def _montar_thinking_config(thinking_level: str | None) -> types.ThinkingConfig 
 	return types.ThinkingConfig(thinking_level=nivel)
 
 
+def _normalizar_respostas_decisao(answers) -> dict:
+	if not answers:
+		return {}
+	normalizado = {}
+	itens = answers.items() if isinstance(answers, dict) else dict(answers).items()
+	for chave, valor in itens:
+		if isinstance(valor, dict):
+			normalizado[chave] = {
+				"type": valor.get("type"),
+				"noul": valor.get("noul"),
+				"choice": valor.get("choice"),
+				"score": valor.get("score"),
+				"confidence": valor.get("confidence"),
+				"probabilities": valor.get("probabilities"),
+			}
+		else:
+			normalizado[chave] = {
+				"type": getattr(valor, "type", None),
+				"noul": getattr(valor, "noul", None),
+				"choice": getattr(valor, "choice", None),
+				"score": getattr(valor, "score", None),
+				"confidence": getattr(valor, "confidence", None),
+				"probabilities": getattr(valor, "probabilities", None),
+			}
+	return normalizado
+
+
 class ProvedorGemini(ProvedorIA):
 	def __init__(
 		self,
 		modelo: str | None = None,
 		api_key: str | None = None,
 		thinking_level: str | None = None,
+		modelo_decisao: str | None = None,
 	):
 		self.modelo = modelo or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+		self.modelo_decisao = modelo_decisao or os.getenv("GEMINI_DECISION_MODEL", "gemini-decision-2")
+		self.usar_roteador_decisao = os.getenv("USAR_ROTEADOR_DECISION", "true").strip().lower() not in {
+			"0",
+			"false",
+			"nao",
+			"não",
+			"off",
+		}
 		self.thinking_level = (
 			thinking_level if thinking_level is not None else os.getenv("GEMINI_THINKING_LEVEL", "")
 		).strip() or None
 		chave = api_key or os.getenv("GEMINI_API_KEY")
+		self._api_key = chave
 		self.client = genai.Client(api_key=chave) if chave else genai.Client()
+
+	def decidir(self, entrada: str, perguntas: dict) -> dict | None:
+		if not self.usar_roteador_decisao:
+			return None
+		try:
+			client_v1beta = (
+				genai.Client(api_key=self._api_key, http_options={"api_version": "v1beta"})
+				if self._api_key
+				else genai.Client(http_options={"api_version": "v1beta"})
+			)
+			if hasattr(client_v1beta, "decisions"):
+				resposta = client_v1beta.decisions.create(
+					model=self.modelo_decisao,
+					input=entrada,
+					questions=perguntas,
+				)
+				return _normalizar_respostas_decisao(getattr(resposta, "answers", None))
+			chave = self._api_key or os.getenv("GEMINI_API_KEY")
+			if not chave:
+				return None
+			corpo = json.dumps(
+				{
+					"model": self.modelo_decisao,
+					"input": entrada,
+					"questions": perguntas,
+				},
+				ensure_ascii=False,
+			).encode("utf-8")
+			requisicao = urllib.request.Request(
+				"https://generativelanguage.googleapis.com/v1beta/decisions",
+				data=corpo,
+				headers={
+					"Content-Type": "application/json",
+					"x-goog-api-key": chave,
+				},
+				method="POST",
+			)
+			with urllib.request.urlopen(requisicao, timeout=8) as resp:
+				payload = json.loads(resp.read().decode("utf-8"))
+			return _normalizar_respostas_decisao(payload.get("answers") or {})
+		except Exception:
+			return None
 
 	def gerar_texto_simples(self, prompt: str) -> str:
 		resposta = self.client.models.generate_content(
