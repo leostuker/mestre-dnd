@@ -28,7 +28,8 @@ def montar_system_instruction(campanha: dict) -> str:
 		"5. Sempre que houver qualquer combate ou encontro hostil (inclusive 1x1), chame `iniciar_combate` imediatamente se ainda não houver combate ativo, para registrar os adversários na interface. Durante a luta, atualize o estado dos combatentes com `realizar_ataque`, `alterar_pv`, `gerenciar_condicao` e `controlar_combate` (`proximo_turno`, `adicionar_combatente`, `encerrar` ao término).\n"
 		"6. Mantenha o Codex vivo usando `registrar_entidade` para NPCs, locais, missões e facções importantes, e `avancar_tempo` quando horas ou viagens passarem.\n"
 		"7. Narre de forma vívida e direta em Português Brasileiro, dando preferência a respostas breves (em geral 1 a 2 parágrafos curtos, expandindo só quando a cena pedir). Encerre a cena de forma natural, sem listar sugestões, opções ou perguntas sobre o que o jogador pode fazer a seguir (NÃO escreva 'O que você faz?' nem blocos como '*(Você pode ...)*', a menos que o jogador peça).\n"
-		"8. Nunca cite resultados de dados, somas, modificadores, CD, CA ou detalhes mecânicos das rolagens no texto da narração (ex.: não escreva 'você tirou 18', '1d20+5', 'passou na CD 15'); as jogadas já são exibidas separadamente na interface. Descreva apenas a cena e as consequências de forma puramente narrativa."
+		"8. Nunca cite resultados de dados, somas, modificadores, CD, CA ou detalhes mecânicos das rolagens no texto da narração (ex.: não escreva 'você tirou 18', '1d20+5', 'passou na CD 15'); as jogadas já são exibidas separadamente na interface. Descreva apenas a cena e as consequências de forma puramente narrativa.\n"
+		"9. Ao registrar itens ou saques, use `alterar_moedas` para moedas (`pc`, `pp`, `po`, `pl`) e `gerenciar_inventario` separadamente para cada tipo de item, sempre usando nome simples no singular e o campo `quantidade` (ex.: `nome=\"Adaga\"`, `quantidade=2`; nunca agrupe itens diferentes ou moedas no mesmo nome)."
 	)
 	if modo == "sessao_zero":
 		if campanha.get("campanha_pendente"):
@@ -153,6 +154,11 @@ def montar_contexto_turno(conn, id_campanha: int) -> tuple[str, list[dict]]:
 
 	entidades_relevantes = _selecionar_entidades_relevantes(estado["entidades"], mensagens_recentes)
 
+	inventario_txt = ", ".join(
+		f"{i['nome']} x{i['quantidade']}{' [Equipado]' if i['equipado'] else ''}"
+		for i in estado["inventario"]
+	) or "Vazio"
+
 	bloco_ficha = (
 		f"PERSONAGEM: {pers['nome']} | {pers['especie']} | {pers['classe']} Nível {pers['nivel']} ({pers['antecedente']})\n"
 		f"PV: {pers['pv_atual']}/{pers['pv_maximo']} (Temp: {pers['pv_temporario']}) | CA: {pers['ca']} | "
@@ -165,7 +171,7 @@ def montar_contexto_turno(conn, id_campanha: int) -> tuple[str, list[dict]]:
 		f"Perícias: {json.dumps(pers['pericias'], ensure_ascii=False)} | Salvaguardas: {json.dumps(pers['salvaguardas'], ensure_ascii=False)}\n"
 		f"Espaços de Magia: {json.dumps(pers['espacos_magia'], ensure_ascii=False)} | Recursos: {json.dumps(pers['recursos_classe'], ensure_ascii=False)}\n"
 		f"Condições: {json.dumps(pers['condicoes'], ensure_ascii=False)} | Moedas: {json.dumps(pers['moedas'], ensure_ascii=False)}\n"
-		f"Equipados: {', '.join(i['nome'] for i in estado['inventario'] if i['equipado']) or 'Nenhum'}"
+		f"Inventário: {inventario_txt}"
 	)
 
 	bloco_mundo = (

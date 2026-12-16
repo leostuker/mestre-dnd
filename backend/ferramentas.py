@@ -263,7 +263,7 @@ DEFINICOES_FERRAMENTAS = [
 	{
 		"type": "function",
 		"name": "gerenciar_inventario",
-		"description": "Adiciona, remove, equipa ou desequipa itens no inventário do personagem.",
+		"description": "Adiciona, remove, equipa ou desequipa itens no inventário do personagem. Registre cada item separadamente com nome simples no singular e use `quantidade`; nunca coloque moedas aqui (use `alterar_moedas`).",
 		"parameters": {
 			"type": "object",
 			"properties": {
