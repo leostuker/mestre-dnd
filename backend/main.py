@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 import json
+import logging
 from pathlib import Path
 import re
 
@@ -12,6 +13,11 @@ from pydantic import BaseModel
 
 from backend.audio import sintetizar_narracao
 from backend.banco import fechar_db_pool, get_db_connection, inicializar_banco
+from backend.checkpoints import (
+	capturar_estado_completo,
+	salvar_checkpoint_turno,
+	voltar_para_mensagem,
+)
 from backend.combate import validar_movimento
 from backend.decisor import planejar_rota_turno
 from backend.ferramentas import executar_ferramenta, filtrar_ferramentas_por_modo
@@ -30,6 +36,8 @@ try:
 	load_dotenv()
 except ImportError:
 	pass
+
+logger = logging.getLogger("mestre_dnd")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -78,6 +86,10 @@ class EditarPersonagemBody(BaseModel):
 
 class AcaoJogadorBody(BaseModel):
 	texto: str
+
+
+class VoltarTurnoBody(BaseModel):
+	id_mensagem: int | None = None
 
 
 class RolarLivreBody(BaseModel):
@@ -469,6 +481,29 @@ def _formatar_sse(evento: str, dados: dict) -> str:
 	return f"event: {evento}\ndata: {json.dumps(dados_serializaveis, ensure_ascii=False)}\n\n"
 
 
+@app.post("/api/campanhas/{id_campanha}/voltar")
+def voltar_turno_campanha(id_campanha: int, body: VoltarTurnoBody = VoltarTurnoBody()):
+	with get_db_connection() as conn:
+		try:
+			resultado = voltar_para_mensagem(conn, id_campanha, body.id_mensagem)
+		except LookupError as erro:
+			raise HTTPException(status_code=404, detail=str(erro))
+
+		with conn.cursor() as cur:
+			cur.execute(
+				"""
+				SELECT id_mensagem, papel, conteudo, rolagens, criada_em
+				FROM mensagens
+				WHERE id_campanha = %s
+				ORDER BY id_mensagem ASC
+				""",
+				(id_campanha,),
+			)
+			mensagens = [dict(r) for r in cur.fetchall()]
+		estado = montar_snapshot_estado(conn, id_campanha)
+	return {**resultado, "estado": {**estado, "mensagens": mensagens}}
+
+
 @app.post("/api/campanhas/{id_campanha}/acao")
 def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 	texto_jogador = body.texto.strip()
@@ -482,10 +517,17 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 			if not campanha_row:
 				raise HTTPException(status_code=404, detail="Campanha não encontrada.")
 			modo_atual = campanha_row["modo_atual"]
+			estado_antes = capturar_estado_completo(cur, id_campanha)
 			cur.execute(
-				"INSERT INTO mensagens (id_campanha, papel, conteudo) VALUES (%s, 'jogador', %s)",
+				"""
+				INSERT INTO mensagens (id_campanha, papel, conteudo)
+				VALUES (%s, 'jogador', %s)
+				RETURNING id_mensagem
+				""",
 				(id_campanha, texto_jogador),
 			)
+			id_mensagem_jogador = int(cur.fetchone()["id_mensagem"])
+			salvar_checkpoint_turno(cur, id_campanha, id_mensagem_jogador, estado_antes)
 		conn.commit()
 
 	def gerar_stream():
@@ -495,6 +537,9 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 		estado_mudou = False
 
 		try:
+			yield _formatar_sse("inicio", {"id_mensagem_jogador": id_mensagem_jogador})
+			yield _formatar_sse("status", {"mensagem": "O Mestre está pensando..."})
+
 			with get_db_connection() as conn:
 				system_instruction, prompt_usuario = montar_contexto_turno(conn, id_campanha)
 
@@ -551,20 +596,37 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 						estado_mudou = True
 
 				resposta_final = "".join(texto_acumulado).strip()
-				if resposta_final:
-					with conn.cursor() as cur:
-						cur.execute(
-							"""
-							INSERT INTO mensagens (id_campanha, papel, conteudo, rolagens)
-							VALUES (%s, 'mestre', %s, %s::jsonb)
-							""",
-							(id_campanha, resposta_final, json.dumps(rolagens_turno, ensure_ascii=False)),
-						)
-						cur.execute(
-							"UPDATE campanhas SET atualizada_em = CURRENT_TIMESTAMP WHERE id_campanha = %s",
-							(id_campanha,),
-						)
-					conn.commit()
+				if not resposta_final:
+					logger.error(
+						"Turno da campanha %s encerrado sem texto (id_mensagem_jogador=%s)",
+						id_campanha,
+						id_mensagem_jogador,
+					)
+					if estado_mudou:
+						estado_novo = montar_snapshot_estado(conn, id_campanha)
+						yield _formatar_sse("estado", estado_novo)
+					yield _formatar_sse(
+						"erro",
+						{
+							"mensagem": "O Mestre não retornou nenhuma resposta neste turno. Use 'Voltar turno' para desfazer se necessário."
+						},
+					)
+					yield _formatar_sse("fim", {"ok": False})
+					return
+
+				with conn.cursor() as cur:
+					cur.execute(
+						"""
+						INSERT INTO mensagens (id_campanha, papel, conteudo, rolagens)
+						VALUES (%s, 'mestre', %s, %s::jsonb)
+						""",
+						(id_campanha, resposta_final, json.dumps(rolagens_turno, ensure_ascii=False)),
+					)
+					cur.execute(
+						"UPDATE campanhas SET atualizada_em = CURRENT_TIMESTAMP WHERE id_campanha = %s",
+						(id_campanha,),
+					)
+				conn.commit()
 
 				if estado_mudou:
 					estado_novo = montar_snapshot_estado(conn, id_campanha)
@@ -574,6 +636,20 @@ def enviar_acao_jogador(id_campanha: int, body: AcaoJogadorBody):
 
 			yield _formatar_sse("fim", {"ok": True})
 		except Exception as erro:
-			yield _formatar_sse("erro", {"mensagem": str(erro)})
+			logger.exception(
+				"Erro ao processar turno da campanha %s (id_mensagem_jogador=%s)",
+				id_campanha,
+				id_mensagem_jogador,
+			)
+			yield _formatar_sse("erro", {"mensagem": f"Erro ao gerar resposta do Mestre: {erro}"})
+			yield _formatar_sse("fim", {"ok": False})
 
-	return StreamingResponse(gerar_stream(), media_type="text/event-stream")
+	return StreamingResponse(
+		gerar_stream(),
+		media_type="text/event-stream",
+		headers={
+			"Cache-Control": "no-cache, no-transform",
+			"Connection": "keep-alive",
+			"X-Accel-Buffering": "no",
+		},
+	)

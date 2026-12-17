@@ -148,9 +148,18 @@ CREATE TABLE IF NOT EXISTS combatentes (
 	vivo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+CREATE TABLE IF NOT EXISTS checkpoints_turno (
+	id_checkpoint SERIAL PRIMARY KEY,
+	id_campanha INTEGER NOT NULL REFERENCES campanhas(id_campanha) ON DELETE CASCADE,
+	id_mensagem_jogador INTEGER NOT NULL REFERENCES mensagens(id_mensagem) ON DELETE CASCADE,
+	estado_anterior JSONB NOT NULL,
+	criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_itens_personagem ON itens_inventario(id_personagem);
 CREATE INDEX IF NOT EXISTS idx_aliados_campanha ON aliados(id_campanha);
 CREATE INDEX IF NOT EXISTS idx_entidades_campanha ON entidades_mundo(id_campanha);
 CREATE INDEX IF NOT EXISTS idx_mensagens_campanha ON mensagens(id_campanha, id_mensagem);
 CREATE INDEX IF NOT EXISTS idx_combates_campanha ON combates(id_campanha, ativo);
 CREATE INDEX IF NOT EXISTS idx_combatentes_combate ON combatentes(id_combate, iniciativa DESC);
+CREATE INDEX IF NOT EXISTS idx_checkpoints_campanha ON checkpoints_turno(id_campanha, id_mensagem_jogador DESC);

@@ -32,6 +32,7 @@ const btnEnviar = document.getElementById("btn-enviar");
 const btnToggleNarracao = document.getElementById("btn-toggle-narracao");
 const btnPararAudio = document.getElementById("btn-parar-audio");
 const btnGravarAudio = document.getElementById("btn-gravar-audio");
+const btnVoltarTurno = document.getElementById("btn-voltar-turno");
 const tabuleiroGridEl = document.getElementById("tabuleiro-grid");
 const erroMesaEl = document.getElementById("erro-mesa");
 const erroEditarEl = document.getElementById("erro-editar-ficha");
@@ -458,7 +459,15 @@ function criarBadgeRolagem(badge) {
 	return el;
 }
 
-function criarElementoMensagem(papel, conteudo, rolagens = []) {
+function atualizarBotaoVoltar() {
+	if (!btnVoltarTurno) {
+		return;
+	}
+	const temMensagemJogador = Boolean(chatEl && chatEl.querySelector(".msg-jogador"));
+	btnVoltarTurno.disabled = enviandoTurno || !temMensagemJogador;
+}
+
+function criarElementoMensagem(papel, conteudo, rolagens = [], idMensagem = null) {
 	const box = document.createElement("div");
 	box.className = `msg msg-${papel}`;
 
@@ -469,6 +478,26 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 	autor.className = "msg-autor";
 	autor.textContent = papel === "jogador" ? "Você" : (papel === "mestre" ? "Mestre" : "Sistema");
 	topo.appendChild(autor);
+
+	let idAtual = idMensagem;
+	let btnVoltarMsg = null;
+	if (papel === "jogador") {
+		btnVoltarMsg = document.createElement("button");
+		btnVoltarMsg.type = "button";
+		btnVoltarMsg.className = "btn-voltar-msg";
+		btnVoltarMsg.textContent = "Voltar";
+		btnVoltarMsg.title = "Desfazer esta mensagem e tudo que veio depois";
+		if (idAtual == null) {
+			btnVoltarMsg.classList.add("oculto");
+		}
+		btnVoltarMsg.addEventListener("click", () => {
+			if (idAtual != null) {
+				voltarTurno(idAtual, textoBruto);
+			}
+		}, { signal: controladorEventos.signal });
+		topo.appendChild(btnVoltarMsg);
+	}
+
 	box.appendChild(topo);
 
 	const rolagensBox = document.createElement("div");
@@ -495,6 +524,29 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 		}
 	}
 
+	function mostrarErroInline(mensagem) {
+		let erroInline = box.querySelector(".msg-erro-inline");
+		if (!erroInline) {
+			erroInline = document.createElement("div");
+			erroInline.className = "msg-erro-inline";
+			erroInline.setAttribute("role", "alert");
+			if (controleAudio) {
+				box.insertBefore(erroInline, controleAudio.rodape);
+			} else {
+				box.appendChild(erroInline);
+			}
+		}
+		erroInline.textContent = mensagem;
+		rolarChatParaFim();
+	}
+
+	function definirIdMensagem(novoId) {
+		idAtual = novoId;
+		if (btnVoltarMsg && novoId != null) {
+			btnVoltarMsg.classList.remove("oculto");
+		}
+	}
+
 	atualizarConteudo(textoBruto);
 	box.appendChild(corpo);
 
@@ -510,6 +562,8 @@ function criarElementoMensagem(papel, conteudo, rolagens = []) {
 		corpo,
 		iniciarAudio: controleAudio ? controleAudio.iniciar : null,
 		atualizarConteudo,
+		mostrarErroInline,
+		definirIdMensagem,
 		obterTexto: () => textoBruto,
 	};
 }
@@ -892,6 +946,16 @@ function renderizarTudo() {
 	renderizarGrid();
 }
 
+function renderizarMensagensChat(mensagens) {
+	chatEl.innerHTML = "";
+	for (const msg of mensagens || []) {
+		const el = criarElementoMensagem(msg.papel, msg.conteudo, msg.rolagens || [], msg.id_mensagem ?? null);
+		chatEl.appendChild(el.box);
+	}
+	rolarChatParaFim();
+	atualizarBotaoVoltar();
+}
+
 async function carregarCampanhaInicial() {
 	limparErroElemento(erroMesaEl);
 	try {
@@ -902,15 +966,55 @@ async function carregarCampanhaInicial() {
 		}
 		const dados = await resp.json();
 		estadoAtual = dados;
-		chatEl.innerHTML = "";
-		for (const msg of dados.mensagens || []) {
-			const el = criarElementoMensagem(msg.papel, msg.conteudo, msg.rolagens || []);
-			chatEl.appendChild(el.box);
-		}
-		rolarChatParaFim();
+		renderizarMensagensChat(dados.mensagens || []);
 		renderizarTudo();
 	} catch (erro) {
 		mostrarErroElemento(erroMesaEl, "Não foi possível carregar os dados da campanha.");
+	}
+}
+
+async function voltarTurno(idMensagem = null, previewTexto = "") {
+	if (enviandoTurno) {
+		return;
+	}
+	const resumo = (previewTexto || "").trim().slice(0, 80);
+	const pergunta = idMensagem != null
+		? `Desfazer a ação "${resumo}${previewTexto && previewTexto.trim().length > 80 ? "..." : ""}" e tudo o que aconteceu depois dela (incluindo ficha, inventário, combate e Codex)?`
+		: "Desfazer a última mensagem enviada e reverter todas as alterações desse turno (incluindo ficha, inventário, combate e Codex)?";
+	if (!window.confirm(pergunta)) {
+		return;
+	}
+
+	limparErroElemento(erroMesaEl);
+	if (btnVoltarTurno) {
+		btnVoltarTurno.disabled = true;
+	}
+	try {
+		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/voltar`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ id_mensagem: idMensagem }),
+		});
+		const dados = await resp.json().catch(() => null);
+		if (!resp.ok) {
+			const detalhe = dados && dados.detail ? dados.detail : `HTTP ${resp.status}`;
+			mostrarErroElemento(erroMesaEl, `Não foi possível voltar o turno: ${detalhe}`);
+			return;
+		}
+		estadoAtual = dados.estado;
+		renderizarMensagensChat(dados.estado.mensagens || []);
+		renderizarTudo();
+		if (!campoAcao.value.trim() && dados.texto_restaurado) {
+			campoAcao.value = dados.texto_restaurado;
+		}
+		if (!dados.estado_restaurado) {
+			mostrarErroElemento(erroMesaEl, "Mensagens removidas. Esse turno era anterior ao sistema de checkpoints e não possuía snapshot de ficha/estado.");
+		}
+		campoAcao.focus();
+	} catch (erro) {
+		mostrarErroElemento(erroMesaEl, `Falha de conexão ao voltar turno: ${erro.message || erro}`);
+	} finally {
+		atualizarBotaoVoltar();
 	}
 }
 
@@ -921,16 +1025,77 @@ async function enviarAcao(texto) {
 	limparErroElemento(erroMesaEl);
 	enviandoTurno = true;
 	btnEnviar.disabled = true;
+	atualizarBotaoVoltar();
 	campoAcao.value = "";
 
-	const msgJog = criarElementoMensagem("jogador", texto.trim(), []);
+	const msgJog = criarElementoMensagem("jogador", texto.trim(), [], null);
 	chatEl.appendChild(msgJog.box);
 
-	const msgMestre = criarElementoMensagem("mestre", "", []);
+	const msgMestre = criarElementoMensagem("mestre", "", [], null);
 	chatEl.appendChild(msgMestre.box);
+	indicadorEl.textContent = "O Mestre está pensando...";
+	indicadorEl.classList.remove("oculto");
 	rolarChatParaFim();
 
 	let textoMestre = "";
+	let erroRecebido = false;
+
+	function registrarErroTurno(mensagem) {
+		erroRecebido = true;
+		msgMestre.mostrarErroInline(mensagem);
+		mostrarErroElemento(erroMesaEl, mensagem);
+	}
+
+	function processarBlocoSSE(bloco) {
+		const linhas = bloco.split(/\r?\n/);
+		let evento = "message";
+		let dadoStr = "";
+		for (const l of linhas) {
+			if (l.startsWith("event:")) {
+				evento = l.slice(6).trim();
+			} else if (l.startsWith("data:")) {
+				dadoStr += l.slice(5).trim();
+			}
+		}
+		if (!dadoStr) {
+			return;
+		}
+		let payload = null;
+		try {
+			payload = JSON.parse(dadoStr);
+		} catch (erroParse) {
+			registrarErroTurno(`Resposta inválida do servidor durante o stream (${erroParse.message}).`);
+			return;
+		}
+		if (evento === "inicio") {
+			if (payload && payload.id_mensagem_jogador != null) {
+				msgJog.definirIdMensagem(payload.id_mensagem_jogador);
+			}
+		} else if (evento === "status") {
+			if (payload && payload.mensagem) {
+				indicadorEl.textContent = payload.mensagem;
+				indicadorEl.classList.remove("oculto");
+			}
+		} else if (evento === "texto") {
+			indicadorEl.classList.add("oculto");
+			textoMestre += payload.conteudo;
+			msgMestre.atualizarConteudo(textoMestre);
+			rolarChatParaFim();
+		} else if (evento === "ferramenta") {
+			indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
+			indicadorEl.classList.remove("oculto");
+		} else if (evento === "rolagem") {
+			msgMestre.rolagensBox.classList.remove("oculto");
+			msgMestre.rolagensBox.appendChild(criarBadgeRolagem(payload));
+			rolarChatParaFim();
+		} else if (evento === "estado") {
+			estadoAtual = payload;
+			renderizarTudo();
+		} else if (evento === "erro") {
+			registrarErroTurno(payload && payload.mensagem ? payload.mensagem : "Erro desconhecido ao processar turno.");
+		}
+	}
+
 	try {
 		const resp = await fetch(`/api/campanhas/${ID_CAMPANHA}/acao`, {
 			method: "POST",
@@ -939,7 +1104,25 @@ async function enviarAcao(texto) {
 		});
 
 		if (!resp.ok || !resp.body) {
-			msgMestre.atualizarConteudo("Erro ao enviar ação para o servidor.");
+			let detalheErro = `HTTP ${resp.status}`;
+			const corpoTexto = await resp.text().catch(() => "");
+			if (corpoTexto) {
+				try {
+					const jsonErro = JSON.parse(corpoTexto);
+					if (jsonErro && jsonErro.detail) {
+						detalheErro = jsonErro.detail;
+					}
+				} catch (_e) {
+					detalheErro = corpoTexto.slice(0, 180);
+				}
+			}
+			registrarErroTurno(`Erro ao enviar ação para o servidor: ${detalheErro}`);
+			return;
+		}
+
+		const tipoConteudo = (resp.headers.get("content-type") || "").toLowerCase();
+		if (!tipoConteudo.includes("text/event-stream")) {
+			registrarErroTurno(`O servidor respondeu com formato inesperado (${tipoConteudo || "sem content-type"}). Se estiver atrás de autenticação, recarregue a página.`);
 			return;
 		}
 
@@ -953,58 +1136,40 @@ async function enviarAcao(texto) {
 				break;
 			}
 			buffer += decodificador.decode(value, { stream: true });
-			const blocos = buffer.split("\n\n");
+			const blocos = buffer.split(/\r?\n\r?\n/);
 			buffer = blocos.pop();
 
 			for (const bloco of blocos) {
-				const linhas = bloco.split("\n");
-				let evento = "message";
-				let dadoStr = "";
-				for (const l of linhas) {
-					if (l.startsWith("event:")) {
-						evento = l.slice(6).trim();
-					} else if (l.startsWith("data:")) {
-						dadoStr += l.slice(5).trim();
-					}
-				}
-				if (!dadoStr) {
-					continue;
-				}
-				const payload = JSON.parse(dadoStr);
-				if (evento === "texto") {
-					indicadorEl.classList.add("oculto");
-					textoMestre += payload.conteudo;
-					msgMestre.atualizarConteudo(textoMestre);
-					rolarChatParaFim();
-				} else if (evento === "ferramenta") {
-					indicadorEl.textContent = `Executando regra: ${payload.nome}...`;
-					indicadorEl.classList.remove("oculto");
-				} else if (evento === "rolagem") {
-					msgMestre.rolagensBox.classList.remove("oculto");
-					msgMestre.rolagensBox.appendChild(criarBadgeRolagem(payload));
-					rolarChatParaFim();
-				} else if (evento === "estado") {
-					estadoAtual = payload;
-					renderizarTudo();
-				} else if (evento === "erro") {
-					textoMestre += `\n[Erro: ${payload.mensagem}]`;
-					msgMestre.atualizarConteudo(textoMestre);
-				}
+				processarBlocoSSE(bloco);
 			}
 		}
+
+		buffer += decodificador.decode();
+		if (buffer.trim()) {
+			processarBlocoSSE(buffer);
+		}
+
+		if (!erroRecebido && !textoMestre.trim()) {
+			registrarErroTurno("O Mestre encerrou a conexão sem retornar nenhuma resposta. Você pode usar 'Voltar turno' para desfazer e tentar novamente.");
+		}
 	} catch (erro) {
-		msgMestre.atualizarConteudo(textoMestre || "Falha de conexão ao receber resposta do Mestre.");
-		mostrarErroElemento(erroMesaEl, "Falha de conexão durante o turno.");
+		const detalhe = erro && erro.message ? erro.message : String(erro);
+		registrarErroTurno(`Falha de conexão ao receber resposta do Mestre: ${detalhe}`);
 	} finally {
 		indicadorEl.classList.add("oculto");
 		enviandoTurno = false;
 		btnEnviar.disabled = false;
+		atualizarBotaoVoltar();
 		campoAcao.focus();
 	}
 
-	if (narracaoAuto && textoMestre.trim() && msgMestre.iniciarAudio) {
+	if (!erroRecebido && narracaoAuto && textoMestre.trim() && msgMestre.iniciarAudio) {
 		msgMestre.iniciarAudio();
 	}
+}
+
+if (btnVoltarTurno) {
+	btnVoltarTurno.addEventListener("click", () => voltarTurno(null), { signal: controladorEventos.signal });
 }
 
 document.getElementById("form-acao").addEventListener("submit", (e) => {

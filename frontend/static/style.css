@@ -709,6 +709,7 @@ input:focus, select:focus, textarea:focus {
 
 .atalhos-esquerda {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.4rem;
 }
 
@@ -852,6 +853,31 @@ input:focus, select:focus, textarea:focus {
 .btn-ouvir:hover:not(:disabled) {
 	border-color: var(--cor-ouro);
 	color: var(--cor-ouro);
+}
+
+.btn-voltar-msg {
+	background-color: var(--bg-interativo);
+	color: var(--texto-secundario);
+	border: 1px solid var(--cor-borda-botao);
+	padding: 0.15rem 0.45rem;
+	font-size: 0.72rem;
+	font-weight: 400;
+}
+
+.btn-voltar-msg:hover:not(:disabled) {
+	border-color: var(--cor-falha);
+	color: var(--texto-condicao);
+}
+
+.msg-erro-inline {
+	margin-top: 0.45rem;
+	padding: 0.45rem 0.65rem;
+	background-color: var(--bg-erro);
+	border: 1px solid var(--cor-falha);
+	color: var(--texto-condicao);
+	border-radius: 4px;
+	font-size: 0.84rem;
+	white-space: pre-wrap;
 }
 
 .msg-audio-rodape {

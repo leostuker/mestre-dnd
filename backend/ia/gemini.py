@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from typing import Callable, Iterator
 import urllib.request
@@ -7,6 +8,8 @@ from google import genai
 from google.genai import types
 
 from backend.ia.base import ProvedorIA
+
+logger = logging.getLogger("mestre_dnd.gemini")
 
 
 def normalizar_mime_audio(mime_type: str) -> str:
@@ -133,7 +136,8 @@ class ProvedorGemini(ProvedorIA):
 			with urllib.request.urlopen(requisicao, timeout=8) as resp:
 				payload = json.loads(resp.read().decode("utf-8"))
 			return _normalizar_respostas_decisao(payload.get("answers") or {})
-		except Exception:
+		except Exception as erro:
+			logger.warning("Falha no roteador Gemini Decision (%s): %s", self.modelo_decisao, erro)
 			return None
 
 	def gerar_texto_simples(self, prompt: str) -> str:
@@ -180,22 +184,33 @@ class ProvedorGemini(ProvedorIA):
 			)
 		]
 
+		emitiu_texto = False
 		for _ in range(10):
 			partes_modelo = []
 			chamadas = []
+			ultimo_finish_reason = None
+			ultimo_block_reason = None
 			stream = self.client.models.generate_content_stream(
 				model=self.modelo,
 				contents=conteudos,
 				config=config,
 			)
 			for chunk in stream:
+				prompt_feedback = getattr(chunk, "prompt_feedback", None)
+				block_reason = getattr(prompt_feedback, "block_reason", None)
+				if block_reason:
+					ultimo_block_reason = str(block_reason)
 				for cand in chunk.candidates or []:
+					finish_reason = getattr(cand, "finish_reason", None)
+					if finish_reason:
+						ultimo_finish_reason = str(finish_reason)
 					conteudo_cand = getattr(cand, "content", None)
 					for parte in (getattr(conteudo_cand, "parts", None) or []):
 						partes_modelo.append(parte)
 						if getattr(parte, "thought", False):
 							continue
 						if getattr(parte, "text", None):
+							emitiu_texto = True
 							yield {"tipo": "texto", "conteudo": parte.text}
 						elif getattr(parte, "function_call", None):
 							fc = parte.function_call
@@ -203,6 +218,14 @@ class ProvedorGemini(ProvedorIA):
 							yield {"tipo": "ferramenta", "nome": fc.name}
 
 			if not chamadas:
+				if not emitiu_texto:
+					motivos = []
+					if ultimo_block_reason:
+						motivos.append(f"bloqueio={ultimo_block_reason}")
+					if ultimo_finish_reason:
+						motivos.append(f"finish_reason={ultimo_finish_reason}")
+					detalhe = ", ".join(motivos) if motivos else "resposta vazia da IA"
+					raise RuntimeError(f"A IA não retornou texto de narração ({detalhe}).")
 				return
 
 			conteudos.append(types.Content(role="model", parts=partes_modelo))
@@ -218,3 +241,6 @@ class ProvedorGemini(ProvedorIA):
 					)
 				)
 			conteudos.append(types.Content(role="user", parts=partes_resposta))
+
+		if not emitiu_texto:
+			raise RuntimeError("A IA excedeu o limite de chamadas de ferramentas sem concluir a narração.")
